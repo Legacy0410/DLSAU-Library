@@ -1,0 +1,167 @@
+:root {
+    --primary: #10312B;
+    --gold: #F59E0B;
+    --gold-hover: #FCD34D;
+    --dark-text: #111827;
+    --header-h: 60px;
+    --footer-h: 40px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: #000;
+}
+
+/* Background (blur 4px + brightness 0.35) */
+#bg {
+    position: fixed;
+    inset: -20px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(4px) brightness(0.35);
+    z-index: 0;
+}
+
+/* Header */
+#header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-h);
+    background: var(--primary);
+    z-index: 2;
+}
+
+#logo {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 320px;
+    height: 40px;
+}
+
+#header-info {
+    position: absolute;
+    right: 100px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #DDDDDD;
+    white-space: nowrap;
+}
+
+#exit-btn {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font: bold 20px "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+#exit-btn:hover {
+    background: #E81123;
+}
+
+/* Titles */
+.center-text {
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+#pre-title {
+    top: calc(50% - 110px);
+    font-size: 24px;
+    color: #E5E7EB;
+}
+
+.hero {
+    top: calc(50% - 50px);
+    font-size: 75px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 3px 3px 0 #000;
+}
+
+#subtitle {
+    top: calc(50% + 20px);
+    font-size: 21px;
+    color: #9CA3AF;
+}
+
+/* Progress bar / button */
+#action {
+    position: fixed;
+    left: 50%;
+    top: calc(50% + 120px);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+#progress {
+    width: 400px;
+    height: 12px;
+    border-radius: 10px;
+    background: #333;
+    overflow: hidden;
+}
+
+#progress-fill {
+    width: 0;
+    height: 100%;
+    background: var(--gold);
+    border-radius: 10px;
+}
+
+#enter-btn {
+    width: 350px;
+    height: 60px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--dark-text);
+    font: bold 21px "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+#enter-btn:hover {
+    background: var(--gold-hover);
+}
+
+/* Footer */
+#footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--footer-h);
+    background: #0F0F0F;
+    color: #AAAAAA;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
