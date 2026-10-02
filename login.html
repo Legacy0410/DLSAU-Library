@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ALIW Library System - Login</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+    <!-- Splash screen -->
+    <div id="splash">
+        <img id="splashLogo" src="images/dlsaulogos1.png" alt="" width="400" height="60">
+        <div id="splashFallback" hidden>ALIW LIBRARY SYSTEM</div>
+        <p>Loading modules...</p>
+    </div>
+
+    <div id="app" class="hidden">
+        <div id="bg"></div>
+        <div id="bgNext"></div>
+
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <button id="exitBtn" aria-label="Exit">✕</button>
+        </header>
+
+        <main>
+            <section class="card" id="card">
+                <img class="profile" src="images/profilepic2.png" alt="" width="120" height="120"
+                    onerror="this.style.display='none'">
+                <h1>Welcome Back</h1>
+                <p class="sub">Sign in to continue</p>
+
+                <label for="entryuser">Email</label>
+                <input id="entryuser" type="text" autocomplete="username">
+
+                <label for="entrypass">Password</label>
+                <div class="passwrap">
+                    <input id="entrypass" type="password" autocomplete="current-password">
+                    <button id="toggleBtn" type="button" aria-label="Show password">👁</button>
+                </div>
+
+                <div id="capsWarning" hidden>⚠️ Caps Lock is ON</div>
+
+                <button id="loginBtn" class="primary">SIGN IN</button>
+                <a href="#" id="forgotLink">Forgot your password?</a>
+            </section>
+        </main>
+
+        <a href="#" id="helpLink">Don't have an account? Help</a>
+    </div>
+
+    <!-- Alert dialog (replaces sweetalert messagebox) -->
+    <div class="overlay" id="alertOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon" id="alertIcon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertText"></p>
+            <button class="primary" id="alertOk">OK</button>
+        </div>
+    </div>
+
+    <!-- Forgot password dialog -->
+    <div class="overlay" id="resetOverlay" hidden>
+        <div class="dialog">
+            <h2 class="reset-title">Reset Password</h2>
+            <p id="resetDesc" class="desc">Enter your Username or Email. A verification code will be sent to your
+                registered email address.</p>
+            <input id="resetInput" type="text" placeholder="Username or Email">
+            <div class="btnrow">
+                <button class="primary" id="resetAction">Send Code</button>
+                <button class="cancel" id="resetCancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+
+</html>
