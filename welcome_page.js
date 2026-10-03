@@ -6,7 +6,7 @@ const BACKGROUND_IMAGES = [
     "images/outside.png",
     "images/outside2.png",
 ];
-const LOGIN_PAGE = "welcome_page.html";
+const LOGIN_PAGE = "login.html";
 
 // ===== Core functions =====
 function enterMain() {
