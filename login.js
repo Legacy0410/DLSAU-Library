@@ -116,7 +116,22 @@ function finishLoading() {
     entryuser.focus();
     if (BACKGROUND_IMAGES.length > 1) setInterval(rotateBackground, 10000);
 }
-setTimeout(finishLoading, 1500);
+function preloadImage(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = img.onerror = () => resolve();
+        img.src = src;
+    });
+}
+
+// Wait for the splash minimum time AND the first background image before showing the app
+Promise.all([
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+    preloadImage(BACKGROUND_IMAGES[0]),
+]).then(() => {
+    finishLoading();
+    BACKGROUND_IMAGES.slice(1).forEach(preloadImage); // warm the cache for the rotation
+});
 
 /* ===== Exit, help ===== */
 $("exitBtn").addEventListener("click", () => {
