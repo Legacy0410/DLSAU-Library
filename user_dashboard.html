@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="user_dashboard.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <div id="bg"></div>
+        <div id="bgNext"></div>
+
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <button id="profileBtn" type="button" aria-label="Account Settings"></button>
+            <button id="signoutBtn" type="button">Sign Out</button>
+            <button id="exitBtn" type="button" aria-label="Exit">✕</button>
+        </header>
+
+        <!-- Fixed-size stage (same coordinates as the original canvas), scaled down on small screens -->
+        <div id="stage">
+            <h1 id="greeting"></h1>
+
+            <div id="banner" hidden>
+                <span id="bannerText"></span>
+                <button id="bannerClose" type="button" aria-label="Dismiss">✕</button>
+            </div>
+
+            <div class="stat" id="stat1" style="left:195px">
+                <div class="num" id="statBorrowed">0</div>
+                <div class="lbl">BOOKS BORROWED</div>
+            </div>
+            <div class="stat" id="stat2" style="left:390px">
+                <div class="num" id="statDue">0</div>
+                <div class="lbl">DUE SOON / OVERDUE</div>
+            </div>
+            <div class="stat" id="stat3" style="left:585px">
+                <div class="num" id="statFines">₱0</div>
+                <div class="lbl">UNPAID FINES</div>
+            </div>
+
+            <div id="modules"></div>
+        </div>
+    </div>
+
+    <!-- Alert dialog (replaces sweetalert messagebox) -->
+    <div class="overlay" id="alertOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon" id="alertIcon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertText"></p>
+            <button class="primary" id="alertOk">OK</button>
+        </div>
+    </div>
+
+    <script src="user_dashboard.js"></script>
+</body>
+
+</html>
