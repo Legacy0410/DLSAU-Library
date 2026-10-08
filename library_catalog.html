@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Borrowings</title>
+    <link rel="stylesheet" href="library_barrowings.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <div class="hright">
+                <button id="backBtn" type="button">← Dashboard</button>
+                <button id="exitBtn" type="button" aria-label="Exit">✕</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="left">
+                <h1>Your Reading Journey</h1>
+
+                <div class="tabs" role="tablist">
+                    <button id="tabCurrent" class="tab active" type="button" role="tab">Current Borrowings</button>
+                    <button id="tabHistory" class="tab" type="button" role="tab">Borrowing History</button>
+                </div>
+
+                <div class="tablecard">
+                    <div class="tablewrap" id="tableWrap">
+                        <div class="row head" id="tableHead"></div>
+                        <div id="rows"></div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="right">
+                <h2>Selected Book</h2>
+                <div class="cover" id="cover">B</div>
+                <div class="bname" id="bookName">No book selected</div>
+                <div class="bdesc" id="bookDesc">Select a book to view details.</div>
+
+                <div class="queuebox">
+                    <h3>Return Queue</h3>
+                    <div class="queue" id="queue"></div>
+                </div>
+
+                <div class="btns">
+                    <button id="addBtn" class="b-dark" type="button">Add to Queue</button>
+                    <button id="removeBtn" class="b-red" type="button">Remove</button>
+                </div>
+                <button id="receiptBtn" class="b-blue" type="button">Download Receipt</button>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Alert dialog -->
+    <div class="overlay" id="alertOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon" id="alertIcon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertText"></p>
+            <button class="primary" id="alertOk">OK</button>
+        </div>
+    </div>
+
+    <!-- Confirm dialog -->
+    <div class="overlay" id="confirmOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon">📖</div>
+            <h2 id="confirmTitle"></h2>
+            <p id="confirmText"></p>
+            <div class="btnrow">
+                <button class="primary" id="confirmYes">Confirm</button>
+                <button class="cancel" id="confirmNo">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="books-data.js"></script>
+    <script src="librarydb.js"></script>
+    <script src="library_barrowings.js"></script>
+</body>
+
+</html>

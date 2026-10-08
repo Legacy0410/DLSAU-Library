@@ -14,10 +14,10 @@ const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 
 const MODULES = [
-    { text: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "student_catalog.html" },
-    { text: "My Borrowings", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "student_borrowings.html" },
-    { text: "Fines & Payments", image_file: "fine.png", desc: "Pay penalties for overdue/damaged books. (Return overdue books here!)", page: "student_fines.html" },
-    { text: "Account Settings", image_file: "usermanagement.png", desc: "Update your profile picture and change your password.", page: "student_settings.html" },
+    { text: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "library_catalog.html" },
+    { text: "My Borrowings", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "library_barrowings.html" },
+    { text: "Fines & Payments", image_file: "fine.png", desc: "Pay penalties for overdue/damaged books. (Return overdue books here!)", page: "library_payment.html" },
+    { text: "Account Settings", image_file: "usermanagement.png", desc: "Update your profile picture and change your password.", page: "library_settings.html" },
 ];
 
 const FG_COLOR = [16, 49, 43];
@@ -67,13 +67,14 @@ const api = {
     async getBorrowings(email) {
         if (!DEMO_MODE) return post("/student/borrowings", { email });
         const u = DEMO_STUDENTS[email.toLowerCase()];
-        return { borrowings: u ? u.borrowings : [] };
+        // Seeded demo loans + books borrowed through the Library Catalog page
+        return { borrowings: [...(u ? u.borrowings : []), ...LibraryDB.getBorrowings(email)] };
     },
     // -> { total }
     async getFines(email) {
         if (!DEMO_MODE) return post("/student/fines", { email });
         const u = DEMO_STUDENTS[email.toLowerCase()];
-        return { total: u ? u.fines : 0 };
+        return { total: LibraryDB.getFinesTotal(email) };
     },
 };
 

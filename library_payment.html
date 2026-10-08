@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fines &amp; Payments</title>
+    <link rel="stylesheet" href="library_payment.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <div class="hright">
+                <button id="backBtn" type="button">← Dashboard</button>
+                <button id="exitBtn" type="button" aria-label="Exit">✕</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="wrap">
+                <h1>Financial Overview</h1>
+                <p class="sub">Return overdue books, settle your fines and keep track of your payments.</p>
+
+                <section class="hero">
+                    <div class="balance" id="balanceCard">
+                        <span class="circle c1"></span>
+                        <span class="circle c2"></span>
+                        <div class="btext">
+                            <div class="blabel">Total Outstanding Balance</div>
+                            <div class="bamount" id="balAmount">₱0</div>
+                            <div class="bnote" id="balNote"></div>
+                        </div>
+                        <button id="payAllBtn" type="button">Pay All</button>
+                    </div>
+
+                    <div class="mini">
+                        <div class="minicard">
+                            <div class="micon">📚</div>
+                            <div>
+                                <div class="mnum" id="statOverdue">0</div>
+                                <div class="mlbl">Overdue books</div>
+                            </div>
+                        </div>
+                        <div class="minicard">
+                            <div class="micon">✅</div>
+                            <div>
+                                <div class="mnum" id="statPaid">₱0</div>
+                                <div class="mlbl">Total paid</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="tabs" role="tablist">
+                    <button id="tabOut" class="tab active" type="button" role="tab">Outstanding</button>
+                    <button id="tabHist" class="tab" type="button" role="tab">Payment History</button>
+                </div>
+
+                <div id="list" class="list"></div>
+
+                <div class="demo" id="demoBar" hidden>
+                    Demo mode: <button id="sampleBtn" type="button">Add sample overdue book and damage fine</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert dialog -->
+    <div class="overlay" id="alertOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon" id="alertIcon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertText"></p>
+            <button class="primary" id="alertOk">OK</button>
+        </div>
+    </div>
+
+    <!-- Confirm dialog -->
+    <div class="overlay" id="confirmOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon">📖</div>
+            <h2 id="confirmTitle"></h2>
+            <p id="confirmText"></p>
+            <div class="btnrow">
+                <button class="primary" id="confirmYes">Confirm</button>
+                <button class="cancel" id="confirmNo">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment dialog -->
+    <div class="overlay" id="payOverlay" hidden>
+        <div class="dialog" id="payDialog">
+            <div id="payForm">
+                <h2 class="paytitle">Pay Fines</h2>
+                <div class="paysummary" id="paySummary"></div>
+                <div class="paylabel">Payment method</div>
+                <div class="methods" id="methods">
+                    <label class="method"><input type="radio" name="method" value="GCash" checked><span
+                            class="mname">GCash</span><span class="mdesc">Pay with your GCash wallet</span></label>
+                    <label class="method"><input type="radio" name="method" value="Maya"><span
+                            class="mname">Maya</span><span class="mdesc">Pay with your Maya wallet</span></label>
+                    <label class="method"><input type="radio" name="method" value="Credit / Debit Card"><span
+                            class="mname">Credit / Debit Card</span><span class="mdesc">Visa or
+                            Mastercard</span></label>
+                </div>
+                <p class="note" id="payNote"></p>
+                <div class="btnrow">
+                    <button class="primary" id="payConfirm" type="button">Pay</button>
+                    <button class="cancel" id="payCancel" type="button">Cancel</button>
+                </div>
+            </div>
+
+            <div id="paySuccess" hidden>
+                <div class="okcircle">✓</div>
+                <h2 class="paytitle center">Payment Successful</h2>
+                <p class="center" id="successText"></p>
+                <div class="btnrow">
+                    <button class="primary" id="receiptBtn" type="button">Download Receipt</button>
+                    <button class="cancel" id="successClose" type="button">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="books-data.js"></script>
+    <script src="librarydb.js"></script>
+    <script src="library_payment.js"></script>
+</body>
+
+</html>
