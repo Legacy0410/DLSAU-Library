@@ -1,7 +1,7 @@
 /* ===== Configuration ===== */
 /* DEMO_MODE reads and saves fines in this browser (librarydb.js) and does NOT charge anything.
    Set DEMO_MODE = false and point API_URL at your backend, which must talk to a real payment provider. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
@@ -15,6 +15,7 @@ async function post(path, body) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
     });
+    if (res.status === 401) { window.location.replace(LOGIN_PAGE); throw new Error("Please sign in again."); }
     return res.json();
 }
 
@@ -110,6 +111,7 @@ function el(tag, cls, text) {
 
 /* ===== State + rendering ===== */
 let data = { fines: [], accruing: [], payments: [] };
+let finePerDay = 5;
 let tab = "outstanding";
 
 const unpaid = () => data.fines.filter((f) => f.status === "unpaid");
@@ -187,7 +189,7 @@ function button(text, cls, onClick) {
 // An overdue book the student still has: fine keeps growing until it is returned
 function accruingCard(a) {
     const card = baseCard("⏰", "red", a.book_title,
-        `Overdue by ${a.days_late} day${a.days_late === 1 ? "" : "s"} · ${peso(LibraryDB.FINE_PER_DAY)} per day, still growing`,
+        `Overdue by ${a.days_late} day${a.days_late === 1 ? "" : "s"} · ${peso(finePerDay)} per day, still growing`,
         `Due ${formatDate(a.due_date)} · ${a.book_code}`);
     const right = el("div", "right");
     right.appendChild(el("span", "badge over", "Still borrowed"));
@@ -354,6 +356,7 @@ if (DEMO_MODE) {
 
 async function load() {
     data = await api.getOverview(loggedInEmail);
+    finePerDay = data.fine_per_day || LibraryDB.FINE_PER_DAY;
     renderSummary();
     renderList();
 }

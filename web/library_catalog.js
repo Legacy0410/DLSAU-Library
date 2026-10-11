@@ -9,7 +9,7 @@ const BACKGROUND_IMAGES = [
 
 /* DEMO_MODE reads the book list from books-data.js (generated from booksdatabase.xlsx) and
    saves borrowings in this browser. Set DEMO_MODE = false and point API_URL at your backend. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";

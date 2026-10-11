@@ -10,7 +10,7 @@ const BACKGROUND_IMAGES = [
 /* The browser cannot read SQLite, hash against the database, or send Gmail SMTP mail.
    Those parts of login.py must run on a server. Until you have one, DEMO_MODE uses
    the fake data below. Set DEMO_MODE = false and point API_URL at your backend. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_URL = "/api";
 const DASHBOARDS = { admin: "maindashboard.html", regular: "user_dashboard.html" };
 

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library Catalog</title>
+    <link rel="stylesheet" href="library_catalog.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <div id="bg"></div>
+        <div id="bgNext"></div>
+
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <button id="backBtn" type="button">← Dashboard</button>
+            <button id="exitBtn" type="button" aria-label="Exit">✕</button>
+        </header>
+
+        <main>
+            <section class="panel">
+                <div class="top">
+                    <div>
+                        <h1>Library Catalog</h1>
+                        <p class="sub" id="summary">Loading books...</p>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <input id="search" type="search" placeholder="Search title, author, or book code"
+                        autocomplete="off">
+                    <select id="category" aria-label="Category"></select>
+                    <select id="availability" aria-label="Availability">
+                        <option value="all">All books</option>
+                        <option value="available">Available now</option>
+                        <option value="unavailable">Unavailable</option>
+                    </select>
+                    <select id="sort" aria-label="Sort by">
+                        <option value="title">Title (A–Z)</option>
+                        <option value="title-desc">Title (Z–A)</option>
+                        <option value="author">Author (A–Z)</option>
+                        <option value="year-desc">Newest first</option>
+                        <option value="year-asc">Oldest first</option>
+                    </select>
+                </div>
+
+                <div id="results" class="results"></div>
+
+                <div class="pager">
+                    <button id="prevBtn" type="button">‹ Prev</button>
+                    <span id="pageInfo"></span>
+                    <button id="nextBtn" type="button">Next ›</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Alert dialog -->
+    <div class="overlay" id="alertOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon" id="alertIcon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertText"></p>
+            <button class="primary" id="alertOk">OK</button>
+        </div>
+    </div>
+
+    <!-- Confirm dialog -->
+    <div class="overlay" id="confirmOverlay" hidden>
+        <div class="dialog small">
+            <div class="icon">📚</div>
+            <h2 id="confirmTitle"></h2>
+            <p id="confirmText"></p>
+            <div class="btnrow">
+                <button class="primary" id="confirmYes">Borrow</button>
+                <button class="cancel" id="confirmNo">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="books-data.js"></script>
+    <script src="librarydb.js"></script>
+    <script src="library_catalog.js"></script>
+</body>
+
+</html>

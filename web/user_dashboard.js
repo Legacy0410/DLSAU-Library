@@ -9,7 +9,7 @@ const BACKGROUND_IMAGES = [
 
 /* The browser cannot read SQLite (student_db). Until you have a server, DEMO_MODE uses the
    fake data below. Set DEMO_MODE = false and point API_URL at your backend. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 
@@ -52,6 +52,7 @@ async function post(path, body) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
     });
+    if (res.status === 401) { window.location.replace(LOGIN_PAGE); throw new Error("Please sign in again."); }
     return res.json();
 }
 
@@ -122,7 +123,8 @@ function exitProgram() { window.close(); } // Only works if the tab was opened b
 $("exitBtn").addEventListener("click", exitProgram);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitProgram(); });
 
-$("signoutBtn").addEventListener("click", () => {
+$("signoutBtn").addEventListener("click", async () => {
+    if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
     fadeOutThen(() => {
         try { sessionStorage.removeItem("session_user"); } catch (_) { }
         window.location.href = LOGIN_PAGE;

@@ -1,7 +1,7 @@
 /* ===== Configuration ===== */
 /* DEMO_MODE reads borrowings saved by the Library Catalog page (librarydb.js).
    Set DEMO_MODE = false and point API_URL at your backend. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
@@ -16,6 +16,7 @@ async function post(path, body) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
     });
+    if (res.status === 401) { window.location.replace(LOGIN_PAGE); throw new Error("Please sign in again."); }
     return res.json();
 }
 
@@ -110,6 +111,7 @@ function daysUntil(iso) {
     return due ? Math.round((due - today) / 86400000) : 0;
 }
 function fineFor(r) {
+    if (r.accrued_fine !== undefined) return r.accrued_fine; // calculated by the server
     if (r.status !== "borrowed" && r.status !== "return_requested") return 0;
     const late = -daysUntil(r.due_date);
     return late > 0 ? late * FINE_PER_DAY : 0;

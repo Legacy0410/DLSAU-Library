@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin_dashboard.css">
+</head>
+
+<body>
+
+    <!-- Background cycling layers (cross-fade) -->
+    <div class="bg-layer" id="bgA"></div>
+    <div class="bg-layer" id="bgB"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <img class="header-logo" id="headerLogo" src="images/logo.png" alt="De La Salle Araneta University logo">
+            <span class="header-title">De La Salle Araneta University</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn-signout" id="signoutBtn" type="button">Sign Out</button>
+            <button class="btn-exit" id="exitBtn" type="button" aria-label="Exit">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 4L20 20M20 4L4 20" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+        <h1 class="greeting" id="greeting">Good morning, Administrator.</h1>
+        <p class="subtitle">Select a module below to manage the library system.</p>
+
+        <section class="grid" id="moduleGrid" aria-label="Modules"></section>
+    </main>
+
+    <script src="admin_dashboard.js"></script>
+</body>
+
+</html>
