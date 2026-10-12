@@ -645,6 +645,132 @@ def admin_damage_fine():
     return jsonify(success=True)
 
 
+@app.post("/api/admin/books/add")
+@admin_required
+def admin_add_book():
+    d = body()
+    code = str(d.get("book_code", "")).strip()[:40]
+    author = str(d.get("author_name", "")).strip()[:200]
+    title = str(d.get("book_title", "")).strip()[:300]
+    category = str(d.get("category", "")).strip()[:100]
+    year = str(d.get("publication_year", "")).strip()
+    copies = d.get("total_copies")
+    if not code or not title or not author or not category:
+        return jsonify(success=False, msg="Please fill in all fields.")
+    if not (year.isdigit() and len(year) == 4):
+        return jsonify(success=False, msg="Publication year must be a 4-digit year.")
+    if not isinstance(copies, int) or isinstance(copies, bool) or not (1 <= copies <= 1000):
+        return jsonify(success=False, msg="Total copies must be a whole number from 1 to 1000.")
+    db = get_db()
+    try:
+        with tx(db):
+            if db.execute("SELECT 1 FROM books WHERE book_code = ?", (code,)).fetchone():
+                raise Fail("That book code already exists.")
+            db.execute("INSERT INTO books (book_code, author_name, book_title, category, publication_year, "
+                       "total_copies, available_copies) VALUES (?,?,?,?,?,?,?)",
+                       (code, author, title, category, year, copies, copies))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/books/remove")
+@admin_required
+def admin_remove_book():
+    code = str(body().get("book_code", "")).strip()
+    db = get_db()
+    try:
+        with tx(db):
+            if db.execute("SELECT 1 FROM books WHERE book_code = ?", (code,)).fetchone() is None:
+                raise Fail("Book not found.")
+            out = db.execute("SELECT COUNT(*) FROM borrowings WHERE book_code = ? "
+                             "AND status IN ('borrowed','return_requested')", (code,)).fetchone()[0]
+            if out:
+                raise Fail(
+                    f"Cannot remove: {out} cop{'y is' if out == 1 else 'ies are'} currently borrowed.")
+            if db.execute("SELECT 1 FROM borrowings WHERE book_code = ?", (code,)).fetchone():
+                raise Fail(
+                    "Cannot remove: this book has borrowing history. Records of past loans must be kept.")
+            db.execute("DELETE FROM books WHERE book_code = ?", (code,))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/borrowings")
+@admin_required
+def admin_borrowings():
+    rows = get_db().execute(
+        "SELECT b.id, b.user_id, u.email, u.full_name, b.book_code, k.book_title, b.borrowed_on, b.due_date, "
+        "b.return_requested_on, b.returned_on, b.status "
+        "FROM borrowings b JOIN users u ON u.id = b.user_id JOIN books k ON k.book_code = b.book_code "
+        "ORDER BY b.borrowed_on DESC, b.id DESC").fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["overdue"] = r["status"] in (
+            "borrowed", "return_requested") and days_late(r["due_date"]) > 0
+        out.append(d)
+    return jsonify(borrowings=out)
+
+
+@app.post("/api/admin/borrowings/update-due")
+@admin_required
+def admin_update_due():
+    d = body()
+    bid, due = d.get("borrowing_id"), str(d.get("due_date", "")).strip()
+    if not isinstance(bid, int) or isinstance(bid, bool):
+        return jsonify(success=False, msg="borrowing_id is required.")
+    try:
+        due_d = date.fromisoformat(due)
+    except ValueError:
+        return jsonify(success=False, msg="Please enter a valid due date.")
+    db = get_db()
+    try:
+        with tx(db):
+            r = db.execute(
+                "SELECT * FROM borrowings WHERE id = ?", (bid,)).fetchone()
+            if r is None:
+                raise Fail("Borrowing record not found.")
+            if r["status"] == "returned":
+                raise Fail(
+                    "This book was already returned. Its due date can no longer be changed.")
+            if due_d < date.fromisoformat(r["borrowed_on"]):
+                raise Fail(
+                    "The due date cannot be earlier than the borrowed date.")
+            db.execute("UPDATE borrowings SET due_date = ? WHERE id = ?",
+                       (due_d.isoformat(), bid))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/borrowings/remove")
+@admin_required
+def admin_remove_borrowing():
+    bid = body().get("borrowing_id")
+    if not isinstance(bid, int) or isinstance(bid, bool):
+        return jsonify(success=False, msg="borrowing_id is required.")
+    db = get_db()
+    try:
+        with tx(db):
+            r = db.execute(
+                "SELECT * FROM borrowings WHERE id = ?", (bid,)).fetchone()
+            if r is None:
+                raise Fail("Borrowing record not found.")
+            if db.execute("SELECT 1 FROM fines WHERE borrowing_id = ?", (bid,)).fetchone():
+                raise Fail(
+                    "Cannot remove: this record has fines attached to it.")
+            if r["status"] in ("borrowed", "return_requested"):
+                # the copy was never given back, so put it back on the shelf
+                db.execute("UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) "
+                           "WHERE book_code = ?", (r["book_code"],))
+            db.execute("DELETE FROM borrowings WHERE id = ?", (bid,))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
 # ----------------------------------------------------------------------------
 # The website itself (only the web/ folder is public; the database never is)
 # ----------------------------------------------------------------------------

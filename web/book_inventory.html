@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Books Inventory</title>
+    <link rel="stylesheet" href="book_inventory.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <img class="header-logo" src="images/logo.png" alt="De La Salle Araneta University logo">
+            <span class="header-title">De La Salle Araneta University</span>
+        </div>
+        <button class="btn-close" id="closeBtn" type="button" aria-label="Back to dashboard">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4L20 20M20 4L4 20" />
+            </svg>
+        </button>
+    </header>
+
+    <main class="page">
+        <div class="notice" id="notice" hidden></div>
+
+        <div class="layout">
+
+            <!-- LEFT: inventory table -->
+            <section class="panel inventory">
+                <div class="toolbar">
+                    <label class="toolbar-label" for="searchInput">Search Inventory:</label>
+                    <input class="input search" id="searchInput" type="text" autocomplete="off">
+                    <div class="select-wrap">
+                        <select class="select" id="columnSelect" aria-label="Search column">
+                            <option value="all">All Columns</option>
+                            <option value="book_code">Book Code</option>
+                            <option value="author">Author Name</option>
+                            <option value="title">Book Title</option>
+                            <option value="category">Category</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="refreshBtn" type="button">REFRESH</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table" id="booksTable">
+                        <thead>
+                            <tr>
+                                <th>BOOK CODE</th>
+                                <th>AUTHOR NAME</th>
+                                <th>BOOK TITLE</th>
+                                <th>CATEGORY</th>
+                                <th class="center">YEAR</th>
+                                <th class="center">COPIES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksBody"></tbody>
+                    </table>
+                    <div class="empty" id="emptyState" hidden>No books found.</div>
+                </div>
+            </section>
+
+            <!-- RIGHT: record data editor -->
+            <aside class="editor">
+                <div class="editor-title">RECORD DATA EDITOR</div>
+
+                <div class="editor-body">
+                    <div class="cover" id="cover">
+                        <div class="cover-text" id="coverText">Book Cover<br>(Click a book to load)</div>
+                        <img id="coverImg" alt="Book cover" hidden>
+                    </div>
+
+                    <label class="field-label" for="fCode">Book Code (Reference Locked)</label>
+                    <input class="input locked" id="fCode" type="text" readonly>
+
+                    <label class="field-label" for="fAuthor">Author Name (Reference Locked)</label>
+                    <input class="input locked" id="fAuthor" type="text" readonly>
+
+                    <label class="field-label" for="fTitle">Book Title (Reference Locked)</label>
+                    <input class="input locked" id="fTitle" type="text" readonly>
+
+                    <label class="field-label" for="fCategory">Category / Genre (Reference Locked)</label>
+                    <input class="input locked" id="fCategory" type="text" readonly>
+
+                    <label class="field-label" for="fYear">Publication Year (Reference Locked)</label>
+                    <input class="input locked" id="fYear" type="text" readonly>
+
+                    <label class="field-label" for="fTotal">Total Copies (Reference Locked)</label>
+                    <input class="input locked" id="fTotal" type="text" readonly>
+
+                    <label class="field-label" for="fAvail">Available Copies (Reference Locked)</label>
+                    <input class="input locked" id="fAvail" type="text" readonly>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" id="addBtn" type="button">+ ADD BOOK</button>
+                    <button class="btn btn-danger" id="removeBtn" type="button" disabled>REMOVE BOOK</button>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Add Book modal -->
+    <div class="modal-backdrop" id="addModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+            <h2 id="addTitle">Add New Book</h2>
+            <form id="addForm" novalidate>
+                <label class="field-label" for="nCode">Book Code</label>
+                <input class="input" id="nCode" type="text" placeholder="e.g. BK-MAT-1010" required>
+
+                <label class="field-label" for="nAuthor">Author Name</label>
+                <input class="input" id="nAuthor" type="text" required>
+
+                <label class="field-label" for="nTitle">Book Title</label>
+                <input class="input" id="nTitle" type="text" required>
+
+                <label class="field-label" for="nCategory">Category / Genre</label>
+                <input class="input" id="nCategory" type="text" required>
+
+                <div class="row-2">
+                    <div>
+                        <label class="field-label" for="nYear">Publication Year</label>
+                        <input class="input" id="nYear" type="number" min="1000" required>
+                    </div>
+                    <div>
+                        <label class="field-label" for="nCopies">Total Copies</label>
+                        <input class="input" id="nCopies" type="number" min="1" value="1" required>
+                    </div>
+                </div>
+
+                <div class="form-error" id="addError" hidden></div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" id="addCancel" type="button">CANCEL</button>
+                    <button class="btn btn-primary" id="addSubmit" type="submit">SAVE BOOK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm modal -->
+    <div class="modal-backdrop" id="confirmModal" hidden>
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <h2 id="confirmTitle">Remove Book</h2>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" id="confirmCancel" type="button">CANCEL</button>
+                <button class="btn btn-danger-solid" id="confirmOk" type="button">REMOVE</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="book_inventory.js"></script>
+</body>
+
+</html>

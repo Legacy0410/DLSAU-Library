@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Borrowing Records</title>
+    <link rel="stylesheet" href="student_barrowing.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <img class="header-logo" src="images/logo.png" alt="De La Salle Araneta University logo">
+            <span class="header-title">De La Salle Araneta University</span>
+        </div>
+        <button class="btn-close" id="closeBtn" type="button" aria-label="Back to dashboard">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4L20 20M20 4L4 20" />
+            </svg>
+        </button>
+    </header>
+
+    <main class="page">
+        <div class="notice" id="notice" hidden></div>
+
+        <section class="panel">
+            <div class="title-row">
+                <h1>Student Borrowing Records</h1>
+                <p>Manage and verify active student book loans.</p>
+            </div>
+
+            <div class="toolbar">
+                <input class="input search" id="searchInput" type="text" placeholder="Search borrowing records..."
+                    autocomplete="off">
+                <div class="select-wrap">
+                    <select class="select" id="statusSelect" aria-label="Filter by status">
+                        <option value="all">All</option>
+                        <option value="borrowed">Borrowed</option>
+                        <option value="return_requested">Return Requested</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                </div>
+                <button class="btn btn-dark" id="refreshBtn" type="button">REFRESH</button>
+                <button class="btn btn-amber" id="verifyBtn" type="button">VERIFY CODE</button>
+                <span class="spacer"></span>
+                <button class="btn btn-green" id="approveBtn" type="button">APPROVE RETURN</button>
+                <button class="btn btn-red" id="editBtn" type="button">EDIT/REMOVE</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>STUDENT ID</th>
+                            <th>STUDENT NAME</th>
+                            <th>PROGRAM</th>
+                            <th>BOOK TITLE</th>
+                            <th>BORROWED ON</th>
+                            <th>DUE DATE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody"></tbody>
+                </table>
+                <div class="empty" id="emptyState" hidden>No borrowing records found.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Verify code modal -->
+    <div class="modal-backdrop" id="verifyModal" hidden>
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+            <h2 id="verifyTitle">Verify Code</h2>
+            <p>Enter a book code to find the active loans for that book.</p>
+            <form id="verifyForm" novalidate>
+                <input class="input" id="verifyInput" type="text" placeholder="e.g. BK-MAT-1000" autocomplete="off">
+                <div class="form-error" id="verifyError" hidden></div>
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" id="verifyCancel" type="button">CANCEL</button>
+                    <button class="btn btn-amber" type="submit">VERIFY</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit / Remove modal -->
+    <div class="modal-backdrop" id="editModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+            <h2 id="editTitle">Edit / Remove Record</h2>
+            <dl class="details" id="editDetails"></dl>
+
+            <label class="field-label" for="dueInput">Due Date</label>
+            <input class="input" id="dueInput" type="date">
+            <div class="form-error" id="editError" hidden></div>
+
+            <div class="modal-actions split">
+                <button class="btn btn-red" id="removeRecordBtn" type="button">REMOVE RECORD</button>
+                <span class="spacer"></span>
+                <button class="btn btn-ghost" id="editCancel" type="button">CLOSE</button>
+                <button class="btn btn-dark" id="saveDueBtn" type="button">SAVE DUE DATE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm modal -->
+    <div class="modal-backdrop" id="confirmModal" hidden>
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <h2 id="confirmTitle">Remove Record</h2>
+            <p id="confirmText"></p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" id="confirmCancel" type="button">CANCEL</button>
+                <button class="btn btn-red" id="confirmOk" type="button">REMOVE</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="student_barrowing.js"></script>
+</body>
+
+</html>
