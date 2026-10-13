@@ -13,7 +13,7 @@ const BACKGROUND_IMAGES = [
 const MODULES = [
     { text: "Books Inventory", image_file: "healtheworld.png", page: "book_inventory.html", desc: "Add, update, or remove books from the library catalog." },
     { text: "Student Borrowing", image_file: "bookborrow1.png", page: "student_barrowing.html", desc: "Manage book checkouts, returns, and track student loans." },
-    { text: "User Management", image_file: "usermanagement.png", page: "usermanagement.html", desc: "Control admin access and manage student accounts." },
+    { text: "User Management", image_file: "usermanagement.png", page: "user_management.html", desc: "Control admin access and manage student accounts." },
     { text: "Fine Management", image_file: "fine.png", page: "finemanagement.html", desc: "Track overdue books and process student penalty fees." },
     { text: "About", image_file: "systemsetting.png", page: "aboutsection.html", desc: "System information, version details, and developer credits." },
     { text: "Analytics Reports", image_file: "anal.png", page: "analytics.html", desc: "View library statistics, trends, and generate reports." },

@@ -771,6 +771,173 @@ def admin_remove_borrowing():
         return jsonify(success=False, msg=str(e))
 
 
+def user_json(r):
+    return {"id": r["id"], "email": r["email"], "full_name": r["full_name"], "role": r["role"],
+            "status": r["status"], "created_at": r["created_at"]}
+
+
+def clean_email(v):
+    e = str(v or "").strip().lower()
+    ok = 3 <= len(e) <= 254 and e.count("@") == 1 and " " not in e and "." in e.split("@")[1] \
+        and not e.startswith("@") and not e.endswith(".")
+    return e if ok else None
+
+
+@app.post("/api/admin/users")
+@admin_required
+def admin_users():
+    rows = get_db().execute("SELECT id, email, full_name, role, status, created_at FROM users "
+                            "ORDER BY full_name COLLATE NOCASE, email").fetchall()
+    return jsonify(users=[user_json(r) for r in rows], me=g.user["id"])
+
+
+@app.post("/api/admin/users/add")
+@admin_required
+def admin_add_user():
+    d = body()
+    email = clean_email(d.get("email"))
+    name = str(d.get("full_name", "")).strip()[:200]
+    role = d.get("role", "regular")
+    pw = str(d.get("password", ""))
+    if not email:
+        return jsonify(success=False, msg="Please enter a valid email address.")
+    if not name:
+        return jsonify(success=False, msg="Please enter the user's full name.")
+    if role not in ("regular", "admin"):
+        return jsonify(success=False, msg="Invalid role.")
+    if not (MIN_PASSWORD <= len(pw) <= 128):
+        return jsonify(success=False, msg=f"Password must be at least {MIN_PASSWORD} characters.")
+    db = get_db()
+    try:
+        with tx(db):
+            if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                raise Fail("That email is already registered.")
+            db.execute("INSERT INTO users (email, password_hash, full_name, role) VALUES (?,?,?,?)",
+                       (email, generate_password_hash(pw), name, role))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/users/update")
+@admin_required
+def admin_update_user():
+    d = body()
+    uid = d.get("user_id")
+    name = str(d.get("full_name", "")).strip()[:200]
+    role = d.get("role")
+    pw = str(d.get("password", "") or "")
+    if not isinstance(uid, int) or isinstance(uid, bool):
+        return jsonify(success=False, msg="user_id is required.")
+    if not name:
+        return jsonify(success=False, msg="Please enter the user's full name.")
+    if role not in ("regular", "admin"):
+        return jsonify(success=False, msg="Invalid role.")
+    if pw and not (MIN_PASSWORD <= len(pw) <= 128):
+        return jsonify(success=False, msg=f"Password must be at least {MIN_PASSWORD} characters.")
+    db = get_db()
+    try:
+        with tx(db):
+            u = db.execute("SELECT * FROM users WHERE id = ?",
+                           (uid,)).fetchone()
+            if u is None:
+                raise Fail("User not found.")
+            if uid == g.user["id"] and role != u["role"]:
+                raise Fail("You cannot change your own role.")
+            db.execute(
+                "UPDATE users SET full_name = ?, role = ? WHERE id = ?", (name, role, uid))
+            if pw:
+                db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                           (generate_password_hash(pw), uid))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/users/toggle-status")
+@admin_required
+def admin_toggle_user():
+    uid = body().get("user_id")
+    if not isinstance(uid, int) or isinstance(uid, bool):
+        return jsonify(success=False, msg="user_id is required.")
+    db = get_db()
+    try:
+        with tx(db):
+            u = db.execute("SELECT * FROM users WHERE id = ?",
+                           (uid,)).fetchone()
+            if u is None:
+                raise Fail("User not found.")
+            if uid == g.user["id"]:
+                raise Fail("You cannot suspend your own account.")
+            new = "Suspended" if u["status"] == "Active" else "Active"
+            db.execute("UPDATE users SET status = ? WHERE id = ?", (new, uid))
+        return jsonify(success=True, status=new)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/users/delete")
+@admin_required
+def admin_delete_user():
+    uid = body().get("user_id")
+    if not isinstance(uid, int) or isinstance(uid, bool):
+        return jsonify(success=False, msg="user_id is required.")
+    db = get_db()
+    try:
+        with tx(db):
+            u = db.execute("SELECT * FROM users WHERE id = ?",
+                           (uid,)).fetchone()
+            if u is None:
+                raise Fail("User not found.")
+            if uid == g.user["id"]:
+                raise Fail("You cannot delete your own account.")
+            if (db.execute("SELECT 1 FROM borrowings WHERE user_id = ?", (uid,)).fetchone()
+                    or db.execute("SELECT 1 FROM fines WHERE user_id = ?", (uid,)).fetchone()
+                    or db.execute("SELECT 1 FROM payments WHERE user_id = ?", (uid,)).fetchone()):
+                raise Fail(
+                    "Cannot delete: this user has borrowing, fine or payment history. Suspend the account instead.")
+            db.execute("DELETE FROM otps WHERE identifier = ?",
+                       (u["email"].lower(),))
+            db.execute("DELETE FROM users WHERE id = ?", (uid,))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/reset-requests")
+@admin_required
+def admin_reset_requests():
+    rows = get_db().execute(
+        "SELECT o.identifier, o.created_at, o.expires_at, o.attempts, u.full_name "
+        "FROM otps o LEFT JOIN users u ON u.email = o.identifier ORDER BY o.created_at DESC").fetchall()
+    now = time.time()
+    return jsonify(requests=[{"email": r["identifier"], "full_name": r["full_name"] or "",
+                              "requested_at": r["created_at"], "expires_at": r["expires_at"],
+                              "attempts": r["attempts"], "expired": r["expires_at"] < now} for r in rows])
+
+
+@app.post("/api/admin/reset-requests/resolve")
+@admin_required
+def admin_resolve_reset():
+    d = body()
+    email = str(d.get("email", "")).strip().lower()
+    pw = str(d.get("new_password", "") or "")
+    db = get_db()
+    try:
+        with tx(db):
+            if pw:
+                if not (MIN_PASSWORD <= len(pw) <= 128):
+                    raise Fail(
+                        f"Password must be at least {MIN_PASSWORD} characters.")
+                if db.execute("UPDATE users SET password_hash = ? WHERE email = ?",
+                              (generate_password_hash(pw), email)).rowcount == 0:
+                    raise Fail("User not found.")
+            db.execute("DELETE FROM otps WHERE identifier = ?", (email,))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
 # ----------------------------------------------------------------------------
 # The website itself (only the web/ folder is public; the database never is)
 # ----------------------------------------------------------------------------
