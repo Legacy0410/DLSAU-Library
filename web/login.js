@@ -12,7 +12,7 @@ const BACKGROUND_IMAGES = [
    the fake data below. Set DEMO_MODE = false and point API_URL at your backend. */
 const DEMO_MODE = false;
 const API_URL = "/api";
-const DASHBOARDS = { admin: "maindashboard.html", regular: "user_dashboard.html" };
+const DASHBOARDS = { admin: "admin_dashboard.html", regular: "user_dashboard.html" };
 
 const DEMO_USERS = {
     "admin@example.com": { password: "admin", role: "admin", status: "Active", email: "admin@example.com" },

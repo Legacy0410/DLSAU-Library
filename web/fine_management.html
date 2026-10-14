@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fine Management</title>
+    <link rel="stylesheet" href="fine_management.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <img class="header-logo" src="images/logo.png" alt="De La Salle Araneta University logo">
+            <span class="header-title">De La Salle Araneta University</span>
+        </div>
+        <button class="btn-close" id="closeBtn" type="button" aria-label="Back to dashboard">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4L20 20M20 4L4 20" />
+            </svg>
+        </button>
+    </header>
+
+    <main class="page">
+        <div class="notice" id="notice" hidden></div>
+
+        <section class="panel">
+            <div class="title-row">
+                <h1>Fine Management</h1>
+                <p id="policyText">Track outstanding &amp; paid fines. Policy: ₱5/day overdue.</p>
+            </div>
+
+            <div class="toolbar">
+                <input class="input search" id="searchInput" type="text" autocomplete="off" aria-label="Search fines">
+                <button class="btn btn-dark" id="refreshBtn" type="button">REFRESH</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>STUDENT ID</th>
+                            <th>STUDENT NAME</th>
+                            <th>BOOK TITLE</th>
+                            <th>DUE DATE</th>
+                            <th>DAYS OVERDUE</th>
+                            <th>FINE (₱)</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finesBody"></tbody>
+                </table>
+                <div class="empty" id="emptyState" hidden>No fines found.</div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="fine_management.js"></script>
+</body>
+
+</html>

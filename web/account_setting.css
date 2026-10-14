@@ -1,0 +1,311 @@
+:root {
+    --bg: #F9F9F9;
+    --card-bg: #FFFFFF;
+    --text-main: #111827;
+    --text-sub: #6B7280;
+    --primary: #10312B;
+    --hover-tint: #F3F7F6;
+    --border-soft: #E5E7EB;
+    /* Header colour. Matches the dashboard; change this one value to recolour the header */
+    --header: #0B6B3A;
+    --white: #ffffff;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    font-family: var(--font);
+    overflow: hidden;
+    background: var(--bg);
+}
+
+.hidden {
+    opacity: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#app {
+    position: fixed;
+    inset: 0;
+    transition: opacity .4s ease;
+}
+
+#app:not(.hidden) {
+    opacity: 1;
+}
+
+/* Background (blurred + dark overlay) */
+#bg {
+    position: absolute;
+    inset: -20px;
+    background: var(--bg) center/cover no-repeat;
+    filter: blur(8px);
+}
+
+#bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 15, 12, .627);
+}
+
+/* Header */
+header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: var(--header);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 30px;
+}
+
+header>img {
+    max-width: 40vw;
+    height: auto;
+}
+
+#backBtn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--header);
+    color: var(--white);
+    font: bold 12px var(--font);
+    cursor: pointer;
+}
+
+#backBtn:hover {
+    background: #1B5349;
+}
+
+/* Scrollable content */
+main {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 2;
+    padding: 28px 16px 48px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    color: #fff;
+}
+
+.subtitle {
+    margin: 0 0 22px;
+    color: rgba(255, 255, 255, .8);
+    font-size: 14px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 0 #111;
+}
+
+.card h2 {
+    margin: 0 0 16px;
+    font-size: 17px;
+    color: var(--text-main);
+}
+
+/* Form */
+label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text-sub);
+}
+
+label.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 4px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    font: 14px var(--font);
+    color: var(--text-main);
+    background: #fff;
+}
+
+input:focus {
+    outline: 2px solid var(--header);
+    outline-offset: 1px;
+}
+
+input:disabled {
+    background: #F3F4F6;
+    color: var(--text-sub);
+}
+
+.hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-sub);
+}
+
+/* Buttons */
+button.primary,
+button.secondary,
+button.danger {
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    font: bold 14px var(--font);
+    cursor: pointer;
+}
+
+form button.primary {
+    width: 100%;
+    margin-top: 20px;
+}
+
+button.primary {
+    background: var(--header);
+    color: var(--white);
+}
+
+button.primary:hover:not(:disabled) {
+    background: #095a31;
+}
+
+button.secondary {
+    background: var(--hover-tint);
+    color: var(--primary);
+    border: 1px solid var(--border-soft);
+}
+
+button.secondary:hover {
+    background: #E6EFED;
+}
+
+button.danger {
+    background: #fff;
+    color: #DC2626;
+    border: 1px solid #FCA5A5;
+}
+
+button.danger:hover {
+    background: #FEF2F2;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Status messages */
+.status {
+    min-height: 20px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status.ok {
+    color: #059669;
+}
+
+.status.err {
+    color: #DC2626;
+}
+
+/* Profile picture */
+.pic-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.pic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pic-actions .hint {
+    flex-basis: 100%;
+    margin-top: 2px;
+}
+
+.avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    flex: none;
+    object-fit: cover;
+    border: 3px solid var(--header);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar.initials {
+    background: var(--primary);
+    color: #fff;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+@media (max-width: 520px) {
+    .pic-row {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .pic-actions {
+        justify-content: center;
+    }
+
+    .card {
+        padding: 22px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #app {
+        transition: none;
+    }
+}

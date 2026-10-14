@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account Settings</title>
+    <link rel="stylesheet" href="account_setting.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <div id="bg"></div>
+
+        <header>
+            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
+            <button id="backBtn" type="button">← Dashboard</button>
+        </header>
+
+        <main>
+            <div class="container">
+                <h1>Account Settings</h1>
+                <p class="subtitle">Update your profile and keep your account secure.</p>
+
+                <!-- Profile picture -->
+                <section class="card">
+                    <h2>Profile Picture</h2>
+                    <div class="pic-row">
+                        <div id="avatarHost"></div>
+                        <div class="pic-actions">
+                            <input type="file" id="picInput" accept="image/png,image/jpeg,image/webp" hidden>
+                            <button type="button" class="secondary" id="picChoose">Choose photo</button>
+                            <button type="button" class="primary" id="picSave" disabled>Save photo</button>
+                            <button type="button" class="danger" id="picRemove">Remove photo</button>
+                            <div class="hint">JPG, PNG or WEBP. It will be cropped to a square.</div>
+                        </div>
+                    </div>
+                    <div class="status" id="picStatus" role="status"></div>
+                </section>
+
+                <!-- Personal info -->
+                <section class="card">
+                    <h2>Personal Information</h2>
+                    <form id="infoForm" novalidate>
+                        <label for="fName">Full name</label>
+                        <input type="text" id="fName" maxlength="100" autocomplete="name">
+
+                        <label for="fEmail">Email</label>
+                        <input type="email" id="fEmail" disabled>
+                        <div class="hint">Your email is your login and can't be changed here.</div>
+
+                        <button type="submit" class="primary" id="infoSave">Save changes</button>
+                        <div class="status" id="infoStatus" role="status"></div>
+                    </form>
+                </section>
+
+                <!-- Password -->
+                <section class="card">
+                    <h2>Change Password</h2>
+                    <form id="pwForm" novalidate>
+                        <label for="pwCurrent">Current password</label>
+                        <input type="password" id="pwCurrent" autocomplete="current-password">
+
+                        <label for="pwNew">New password</label>
+                        <input type="password" id="pwNew" autocomplete="new-password">
+                        <div class="hint">At least 4 characters.</div>
+
+                        <label for="pwConfirm">Confirm new password</label>
+                        <input type="password" id="pwConfirm" autocomplete="new-password">
+
+                        <label class="check"><input type="checkbox" id="pwShow"> Show passwords</label>
+
+                        <button type="submit" class="primary" id="pwSave">Update password</button>
+                        <div class="status" id="pwStatus" role="status"></div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="account_setting.js"></script>
+</body>
+
+</html>

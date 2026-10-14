@@ -2,10 +2,12 @@
 
 Run:  python server.py     then open  http://127.0.0.1:5000/login.html
 """
+import base64
 import hmac
 import hashlib
 import logging
 import os
+import re
 import secrets
 import smtplib
 import sqlite3
@@ -28,6 +30,8 @@ FINE_PER_DAY = int(os.environ.get("FINE_PER_DAY", "5")
                    )    # pesos per overdue day
 # matches the login page's rule
 MIN_PASSWORD = 4
+# profile picture data URL (the whole request is capped at 64 KB)
+MAX_PICTURE_CHARS = 50_000
 OTP_TTL_SECONDS = 10 * 60
 OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_SECONDS = 60
@@ -428,6 +432,76 @@ BORROW_SQL = ("SELECT b.*, k.book_title FROM borrowings b JOIN books k ON k.book
 def student_info():
     u = g.user
     return jsonify(name=u["full_name"] or u["email"].split("@")[0], profile_picture=u["profile_picture"])
+
+
+# ----------------------------------------------------------------------------
+# Account settings (the signed-in student edits their own account)
+# ----------------------------------------------------------------------------
+_PIC_RE = re.compile(
+    r"^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$")
+
+
+def valid_picture(data_url):
+    """True only for a small, genuine JPEG / PNG / WEBP data URL."""
+    if not isinstance(data_url, str) or len(data_url) > MAX_PICTURE_CHARS:
+        return False
+    m = _PIC_RE.match(data_url)
+    if not m:
+        return False
+    try:
+        raw = base64.b64decode(m.group(2), validate=True)
+    except ValueError:
+        return False
+    kind = m.group(1)
+    if kind == "jpeg":
+        return raw[:3] == b"\xff\xd8\xff"
+    if kind == "png":
+        return raw[:8] == b"\x89PNG\r\n\x1a\n"
+    return raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+
+
+@app.post("/api/student/update")
+@login_required
+def student_update_profile():
+    name = " ".join(str(body().get("name", "")).split())
+    if not (2 <= len(name) <= 100):
+        return jsonify(success=False, msg="Please enter your full name (2 to 100 characters).")
+    get_db().execute(
+        "UPDATE users SET full_name = ? WHERE id = ?", (name, g.user["id"]))
+    return jsonify(success=True, name=name)
+
+
+@app.post("/api/student/picture")
+@login_required
+def student_update_picture():
+    pic = body().get("profile_picture")
+    if pic is not None and not valid_picture(pic):
+        return jsonify(success=False, msg="That image could not be used. Please choose a smaller JPG, PNG or WEBP photo.")
+    get_db().execute(
+        "UPDATE users SET profile_picture = ? WHERE id = ?", (pic, g.user["id"]))
+    return jsonify(success=True)
+
+
+@app.post("/api/student/password")
+@login_required
+def student_change_password():
+    d = body()
+    current, new_pw = str(d.get("current_password", "")
+                          ), str(d.get("new_password", ""))
+    key = (request.remote_addr, "pw:" + g.user["email"])
+    if locked_out(key):
+        return jsonify(success=False, msg="Too many attempts. Please wait a minute and try again."), 429
+    if not check_password_hash(g.user["password_hash"], current):
+        record_fail(key)
+        return jsonify(success=False, msg="Your current password is incorrect.")
+    _fails.pop(key, None)
+    if not (MIN_PASSWORD <= len(new_pw) <= 128):
+        return jsonify(success=False, msg=f"New password must be at least {MIN_PASSWORD} characters.")
+    if new_pw == current:
+        return jsonify(success=False, msg="New password must be different from the current one.")
+    get_db().execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                     (generate_password_hash(new_pw), g.user["id"]))
+    return jsonify(success=True)
 
 
 @app.post("/api/student/borrowings")
@@ -936,6 +1010,38 @@ def admin_resolve_reset():
         return jsonify(success=True)
     except Fail as e:
         return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/fines")
+@admin_required
+def admin_fines():
+    """Every fine: books still out and already overdue (still growing), plus fines on record."""
+    db = get_db()
+    out = []
+    # 1) overdue books the student still holds (the fine is not on record yet, so it is "unpaid")
+    for r in db.execute(
+            "SELECT b.*, u.email, u.full_name, k.book_title FROM borrowings b "
+            "JOIN users u ON u.id = b.user_id JOIN books k ON k.book_code = b.book_code "
+            "WHERE b.status IN ('borrowed','return_requested')").fetchall():
+        fine = accrued_fine(r)
+        if fine > 0:
+            out.append({"id": None, "user_id": r["user_id"], "email": r["email"], "full_name": r["full_name"],
+                        "book_code": r["book_code"], "book_title": r["book_title"], "kind": "overdue",
+                        "due_date": r["due_date"], "days_overdue": fine // FINE_PER_DAY, "amount": fine,
+                        "status": "unpaid", "accruing": True})
+    out.sort(key=lambda f: (-f["days_overdue"], f["book_title"]))
+    # 2) fines on record
+    for r in db.execute(
+            "SELECT f.*, u.email, u.full_name, b.due_date AS due_date FROM fines f "
+            "JOIN users u ON u.id = f.user_id LEFT JOIN borrowings b ON b.id = f.borrowing_id "
+            "ORDER BY f.id DESC").fetchall():
+        late = days_late(r["due_date"], date.fromisoformat(
+            r["created_on"])) if r["kind"] == "overdue" and r["due_date"] else 0
+        out.append({"id": r["id"], "user_id": r["user_id"], "email": r["email"], "full_name": r["full_name"],
+                    "book_code": r["book_code"], "book_title": r["book_title"], "kind": r["kind"],
+                    "due_date": r["due_date"] or "", "days_overdue": late, "amount": r["amount"],
+                    "status": r["status"], "accruing": False})
+    return jsonify(fines=out, fine_per_day=FINE_PER_DAY)
 
 
 # ----------------------------------------------------------------------------
