@@ -10,17 +10,68 @@
 
 <body>
     <div id="app" class="hidden">
-        <div id="bg"></div>
-        <div id="bgNext"></div>
-
         <header>
-            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
-            <button id="backBtn" type="button">← Dashboard</button>
-            <button id="exitBtn" type="button" aria-label="Exit">✕</button>
+            <a class="brand" id="brandLink" href="user_dashboard.html" aria-label="Back to dashboard">
+                <img src="images/dlsau_logo.png" alt="De La Salle Araneta University seal" width="52" height="52"
+                    onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-title">University Library</span>
+                    <span class="brand-sub">De La Salle Araneta University</span>
+                </div>
+            </a>
+            <nav id="headerNav" aria-label="Dashboard navigation"></nav>
+
+            <button id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerNav">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <div class="profile-menu">
+                <button id="profileBtn" type="button" aria-label="Account menu" aria-haspopup="menu"
+                    aria-expanded="false" aria-controls="profileDropdown">
+                    <span id="profileAvatar" class="avatar-slot"></span>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 6l5 5 5-5" />
+                    </svg>
+                </button>
+                <div id="profileDropdown" class="profile-dropdown" role="menu">
+                    <div class="pd-head">
+                        <div id="pdAvatar" class="avatar-slot"></div>
+                        <div class="pd-info">
+                            <div class="pd-name" id="pdName"></div>
+                            <div class="pd-role">Student account</div>
+                        </div>
+                    </div>
+                    <div class="pd-divider"></div>
+                    <button id="accountSettingsBtn" class="pd-item" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        Account Settings
+                    </button>
+                    <button id="signoutBtn" class="pd-item danger" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
         </header>
 
         <main>
             <section class="panel">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a href="user_dashboard.html" id="crumbBack">← Back to Dashboard</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span aria-current="page">Library Catalog</span>
+                </nav>
+
                 <div class="top">
                     <div>
                         <h1>Library Catalog</h1>
@@ -77,7 +128,25 @@
                     </aside>
 
                     <!-- Results -->
-                    <div class="content">
+                    <div class="content" id="content">
+                        <!-- Featured read -->
+                        <div class="featured" id="featured" hidden>
+                            <div class="fthumb" id="featuredCover"></div>
+                            <div class="ftext">
+                                <span class="fchip">FEATURED READ</span>
+                                <h2>Explore something new.</h2>
+                                <p>Discover a featured title from the library collection.</p>
+                                <button type="button" class="flink" id="featuredBtn">View featured book →</button>
+                            </div>
+                        </div>
+
+                        <!-- Browse header + category chips -->
+                        <div class="browsehead">
+                            <h2>Browse Books</h2>
+                            <span class="browsecount" id="browseCount"></span>
+                        </div>
+                        <div class="chips" id="chips" role="group" aria-label="Quick category filter"></div>
+
                         <div class="resultsbar">
                             <button id="filterToggle" class="filtertoggle" type="button" aria-expanded="false"
                                 aria-controls="sidebar">Filters</button>
@@ -156,6 +225,19 @@
                 <button class="primary" id="confirmYes">Borrow</button>
                 <button class="cancel" id="confirmNo">Cancel</button>
             </div>
+        </div>
+    </div>
+
+    <!-- About dialog (opened from the header's About item) -->
+    <div class="overlay" id="aboutOverlay" hidden>
+        <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+            <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
+                onerror="this.style.display='none'">
+            <h2 id="aboutTitle">University Library</h2>
+            <p class="about-sub">De La Salle Araneta University</p>
+            <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of due dates,
+                and paying fines, all in one place.</p>
+            <button class="primary" id="aboutClose" type="button">Close</button>
         </div>
     </div>
 
