@@ -116,27 +116,57 @@ let allBooks = [];
 let filtered = [];
 let page = 1;
 
+// Green/teal cover palettes that stay inside the app's theme
+const COVER_COLORS = [
+    ["#0B6B3A", "#10312B"],
+    ["#15803D", "#0B3B2A"],
+    ["#1B5349", "#0B2A25"],
+    ["#2F7D5B", "#14423A"],
+    ["#0F5C4D", "#07261F"],
+];
+function coverColors(category) {
+    let h = 0;
+    for (const ch of String(category || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return COVER_COLORS[h % COVER_COLORS.length];
+}
+
+function getChecked(name) {
+    const r = document.querySelector(`input[name="${name}"]:checked`);
+    return r ? r.value : "";
+}
+
+function filterOption(name, value, label, count, checked) {
+    const l = el("label", "opt");
+    const i = document.createElement("input");
+    i.type = "radio";
+    i.name = name;
+    i.value = value;
+    i.checked = checked;
+    l.appendChild(i);
+    l.appendChild(el("span", "lbl", label));
+    l.appendChild(el("span", "count", String(count)));
+    l.title = label;
+    return l;
+}
+
 function populateCategories() {
+    const cur = getChecked("category");
     const counts = {};
     allBooks.forEach((b) => { counts[b.category] = (counts[b.category] || 0) + 1; });
-    const sel = $("category");
-    sel.textContent = "";
-    const all = document.createElement("option");
-    all.value = "";
-    all.textContent = `All categories (${allBooks.length})`;
-    sel.appendChild(all);
+    const host = $("categoryList");
+    host.textContent = "";
+    host.appendChild(filterOption("category", "", "All categories", allBooks.length, cur === ""));
     Object.keys(counts).sort().forEach((c) => {
-        const o = document.createElement("option");
-        o.value = c;
-        o.textContent = `${c} (${counts[c]})`;
-        sel.appendChild(o);
+        host.appendChild(filterOption("category", c, c, counts[c], cur === c));
     });
+    // If the previously selected category no longer exists, fall back to "All"
+    if (!getChecked("category")) host.querySelector("input").checked = true;
 }
 
 function applyFilters() {
     const q = $("search").value.trim().toLowerCase();
-    const cat = $("category").value;
-    const av = $("availability").value;
+    const cat = getChecked("category");
+    const av = getChecked("availability") || "all";
     const sort = $("sort").value;
 
     filtered = allBooks.filter((b) => {
@@ -162,6 +192,39 @@ function applyFilters() {
     render();
 }
 
+// Page numbers like: 1 … 4 5 6 … 20
+function pageItems(cur, total) {
+    const nums = [...new Set([1, total, cur - 1, cur, cur + 1])]
+        .filter((n) => n >= 1 && n <= total)
+        .sort((a, b) => a - b);
+    const out = [];
+    nums.forEach((n, i) => {
+        if (i) {
+            const diff = n - nums[i - 1];
+            if (diff === 2) out.push(nums[i - 1] + 1);
+            else if (diff > 2) out.push("…");
+        }
+        out.push(n);
+    });
+    return out;
+}
+
+function renderPager(pages) {
+    const host = $("pageNums");
+    host.textContent = "";
+    pageItems(page, pages).forEach((item) => {
+        if (item === "…") {
+            host.appendChild(el("span", "gap", "…"));
+            return;
+        }
+        const b = el("button", item === page ? "active" : "", String(item));
+        b.type = "button";
+        if (item === page) b.setAttribute("aria-current", "page");
+        else b.addEventListener("click", () => { page = item; render(); });
+        host.appendChild(b);
+    });
+}
+
 function render() {
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (page > pages) page = pages;
@@ -169,6 +232,10 @@ function render() {
 
     const availNow = allBooks.filter((b) => b.available_copies > 0).length;
     $("summary").textContent = `${allBooks.length} titles · ${availNow} available now · showing ${filtered.length}`;
+    $("countBadge").textContent = filtered.length;
+    $("cntAll").textContent = allBooks.length;
+    $("cntAvail").textContent = availNow;
+    $("cntUnavail").textContent = allBooks.length - availNow;
 
     const host = $("results");
     host.textContent = "";
@@ -184,6 +251,7 @@ function render() {
     $("pageInfo").textContent = `Page ${page} of ${pages}`;
     $("prevBtn").disabled = page <= 1;
     $("nextBtn").disabled = page >= pages;
+    renderPager(pages);
 }
 
 function el(tag, cls, text) {
@@ -196,6 +264,14 @@ function el(tag, cls, text) {
 function bookCard(b) {
     const card = el("div", "book");
     card.appendChild(el("span", "pill", b.category));
+
+    const cover = el("div", "cover", "📖");
+    const [c1, c2] = coverColors(b.category);
+    cover.style.setProperty("--c1", c1);
+    cover.style.setProperty("--c2", c2);
+    cover.setAttribute("aria-hidden", "true");
+    card.appendChild(cover);
+
     const title = el("div", "title", b.book_title);
     title.title = b.book_title;
     card.appendChild(title);
@@ -244,9 +320,7 @@ async function onBorrow(book) {
 }
 
 function populateCategoriesKeepSelection() {
-    const cur = $("category").value;
-    populateCategories();
-    $("category").value = cur;
+    populateCategories(); // already preserves the selected category
 }
 function applyFiltersKeepPage() {
     const keep = page;
@@ -255,8 +329,34 @@ function applyFiltersKeepPage() {
     render();
 }
 
+/* ===== View toggle (grid / list) ===== */
+function setView(mode) {
+    const list = mode === "list";
+    $("results").classList.toggle("list", list);
+    $("listBtn").classList.toggle("active", list);
+    $("gridBtn").classList.toggle("active", !list);
+}
+$("gridBtn").addEventListener("click", () => setView("grid"));
+$("listBtn").addEventListener("click", () => setView("list"));
+
+/* ===== Filters panel (mobile) and clear ===== */
+$("filterToggle").addEventListener("click", () => {
+    const open = $("sidebar").classList.toggle("open");
+    $("filterToggle").setAttribute("aria-expanded", String(open));
+});
+$("clearFilters").addEventListener("click", () => {
+    $("search").value = "";
+    document.querySelector('input[name="category"][value=""]').checked = true;
+    document.querySelector('input[name="availability"][value="all"]').checked = true;
+    applyFilters();
+});
+
 $("search").addEventListener("input", applyFilters);
-["category", "availability", "sort"].forEach((id) => $(id).addEventListener("change", applyFilters));
+$("searchBtn").addEventListener("click", applyFilters);
+$("sidebar").addEventListener("change", (e) => {
+    if (e.target.matches('input[type="radio"]')) applyFilters();
+});
+$("sort").addEventListener("change", applyFilters);
 $("prevBtn").addEventListener("click", () => { page--; render(); });
 $("nextBtn").addEventListener("click", () => { page++; render(); });
 
