@@ -15,9 +15,9 @@ const LOGIN_PAGE = "login.html";
 
 const MODULES = [
     { text: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "library_catalog.html" },
-    { text: "My Borrowings", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "library_barrowings.html" },
-    { text: "Fines & Payments", image_file: "fine.png", desc: "Pay penalties for overdue/damaged books. (Return overdue books here!)", page: "library_payment.html" },
-    { text: "Account Settings", image_file: "usermanagement.png", desc: "Update your profile picture and change your password.", page: "account_setting.html" },
+    { text: "My Borrowings", nav: "My Borrowing", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "library_barrowings.html" },
+    { text: "Fines & Payments", nav: "Fines & Payment", image_file: "fine.png", desc: "Pay penalties for overdue/damaged books. (Return overdue books here!)", page: "library_payment.html" },
+    { text: "Account Settings", nav: "Account Settings", navHidden: true, image_file: "usermanagement.png", desc: "Update your profile picture and change your password.", page: "account_setting.html" },
 ];
 
 const FG_COLOR = [16, 49, 43];
@@ -120,8 +120,12 @@ fitStage();
 
 /* ===== Exit, sign out ===== */
 function exitProgram() { window.close(); } // Only works if the tab was opened by a script
-$("exitBtn").addEventListener("click", exitProgram);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitProgram(); });
+document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("aboutOverlay").hidden) { closeAbout(); return; }
+    if (anyHeaderMenuOpen()) { closeHeaderMenus(); return; } // Esc closes an open menu first
+    exitProgram();
+});
 
 $("signoutBtn").addEventListener("click", async () => {
     if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
@@ -131,31 +135,23 @@ $("signoutBtn").addEventListener("click", async () => {
     });
 });
 
-/* ===== Profile bubble ===== */
+/* ===== Profile control ===== */
 function renderProfileBubble(info) {
-    const firstName = ((info.name || "Student").split(/\s+/)[0]) || "Student";
-    const hour = new Date().getHours();
-    const timeG = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    $("profileAvatar").replaceChildren(buildAvatar(info));
+    $("pdAvatar").replaceChildren(buildAvatar(info));
+    $("pdName").textContent = info.name || "Student";
+}
 
-    const btn = $("profileBtn");
-    btn.textContent = "";
-
-    let avatar;
+function buildAvatar(info) {
     if (info.profile_picture) {
-        avatar = document.createElement("img");
+        const avatar = document.createElement("img");
         avatar.className = "avatar";
         avatar.alt = "";
         avatar.src = info.profile_picture;
         avatar.onerror = () => avatar.replaceWith(makeInitialsAvatar(info.name));
-    } else {
-        avatar = makeInitialsAvatar(info.name);
+        return avatar;
     }
-    btn.appendChild(avatar);
-
-    const txt = document.createElement("span");
-    txt.className = "txt";
-    txt.textContent = ` ${timeG}, ${firstName}! 👋 `;
-    btn.appendChild(txt);
+    return makeInitialsAvatar(info.name);
 }
 
 function makeInitialsAvatar(name) {
@@ -164,7 +160,39 @@ function makeInitialsAvatar(name) {
     el.textContent = (name || "User").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "U";
     return el;
 }
-$("profileBtn").addEventListener("click", () => onBoxClick("Account Settings"));
+$("accountSettingsBtn").addEventListener("click", () => onBoxClick("Account Settings"));
+
+/* ===== Header menus (account dropdown + mobile nav panel) ===== */
+const headerMenus = [
+    { btn: $("profileBtn"), panel: $("profileDropdown") },
+    { btn: $("menuBtn"), panel: $("headerNav") },
+];
+function setMenuOpen(menu, open) {
+    menu.panel.classList.toggle("open", open);
+    menu.btn.setAttribute("aria-expanded", String(open));
+}
+function anyHeaderMenuOpen() { return headerMenus.some((m) => m.panel.classList.contains("open")); }
+function closeHeaderMenus() { headerMenus.forEach((m) => setMenuOpen(m, false)); }
+headerMenus.forEach((menu) => {
+    menu.btn.addEventListener("click", () => {
+        const willOpen = !menu.panel.classList.contains("open");
+        headerMenus.forEach((m) => setMenuOpen(m, m === menu && willOpen));
+    });
+});
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-menu, #headerNav, #menuBtn")) closeHeaderMenus();
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", closeHeaderMenus);
+
+/* ===== About dialog ===== */
+function openAbout() {
+    closeHeaderMenus();
+    $("aboutOverlay").hidden = false;
+    $("aboutClose").focus();
+}
+function closeAbout() { $("aboutOverlay").hidden = true; }
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutOverlay").addEventListener("click", (e) => { if (e.target === $("aboutOverlay")) closeAbout(); });
 
 /* ===== Background cycling ===== */
 let bgIndex = 0;
@@ -292,12 +320,38 @@ function buildIcon(container, config) {
 }
 
 /* ===== UI rendering ===== */
+// Header navigation: modules flagged with `nav` live here instead of in the card grid
+function buildHeaderNav() {
+    const host = $("headerNav");
+    // navHidden: moved out of the card grid but not shown in the header bar (Account Settings lives in the profile dropdown)
+    MODULES.filter((m) => m.nav && !m.navHidden).forEach((config) => {
+        const link = document.createElement("a");
+        link.className = "nav-link";
+        link.href = config.page;
+        link.textContent = config.nav;
+        link.addEventListener("click", (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+            e.preventDefault();
+            onBoxClick(config.text);
+        });
+        host.appendChild(link);
+    });
+
+    const about = document.createElement("button");
+    about.type = "button";
+    about.className = "nav-link";
+    about.textContent = "About";
+    about.addEventListener("click", openAbout);
+    host.appendChild(about);
+}
+
 function buildModules() {
-    const cols = 2, cardW = 440, cardH = 120, spacingX = 40, spacingY = 30;
-    const startX = 20, startY = 330;
+    const cardModules = MODULES.filter((m) => !m.nav);
+    const cols = Math.min(2, cardModules.length), cardW = 440, cardH = 120, spacingX = 40, spacingY = 30;
+    const startX = (960 - (cols * cardW + (cols - 1) * spacingX)) / 2, startY = 330; // = 20 for two columns
     const host = $("modules");
 
-    MODULES.forEach((config, i) => {
+    cardModules.forEach((config, i) => {
         const c = i % cols, r = Math.floor(i / cols);
         const left = startX + c * (cardW + spacingX);
         const top = startY + r * (cardH + spacingY);
@@ -389,6 +443,7 @@ async function renderDashboard() {
 }
 
 /* ===== Start ===== */
+buildHeaderNav();
 buildModules();
 Promise.all([
     renderDashboard().catch((e) => messagebox.showerror("Error", `An error occurred: ${e}`)),
