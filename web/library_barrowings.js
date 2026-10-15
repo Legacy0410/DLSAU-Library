@@ -5,7 +5,21 @@ const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
+const POLICIES_PAGE = ""; // optional: page opened by "View Library Policies". Leave empty to show a short message instead.
 const FINE_PER_DAY = 5; // assumption: peso fine per overdue day. Change to match your library's rule.
+const DUE_SOON_DAYS = 3; // books due within this many days get a "Due soon" tag
+
+/* Same background images as the dashboard (shown, blurred, in the top banner) */
+const BACKGROUND_IMAGES = [
+    "images/login1pic.png",
+    "images/outside.png",
+    "images/outside3.png",
+    "images/outside2.png",
+    "images/forest.png",
+];
+
+/* Book covers: if a book record has a cover_url (or cover / image) field it is used.
+   Books without a cover keep the green placeholder tile. */
 
 /* ===== Helpers ===== */
 const $ = (id) => document.getElementById(id);
@@ -31,6 +45,11 @@ const api = {
     async requestReturn(email, bookCodes) {
         if (!DEMO_MODE) return post("/student/request-return", { email, book_codes: bookCodes });
         return LibraryDB.requestReturn(email, bookCodes);
+    },
+    // -> { name, profile_picture }
+    async getUserInfo(email) {
+        if (!DEMO_MODE) return post("/student/info", { email });
+        return { name: "Student", profile_picture: null };
     },
     // -> [{ book_code, author_name, category, ... }]
     async getBooks() {
@@ -80,25 +99,168 @@ if (!loggedInEmail) {
     else window.location.replace(LOGIN_PAGE);
 }
 
-/* ===== Fade, header buttons ===== */
+/* ===== Fade, banner buttons ===== */
 function fadeOutThen(cb) {
     $("app").classList.add("hidden");
     setTimeout(cb, 400);
 }
-$("backBtn").addEventListener("click", () => fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; }));
+$("backBtn").addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+    e.preventDefault();
+    fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; });
+});
 $("exitBtn").addEventListener("click", () => window.close()); // Only works if the tab was opened by a script
 window.addEventListener("pageshow", (e) => { if (e.persisted) $("app").classList.remove("hidden"); });
+
+$("policiesBtn").addEventListener("click", () => {
+    if (POLICIES_PAGE) { fadeOutThen(() => { window.location.href = POLICIES_PAGE; }); return; }
+    messagebox.showinfo("Library Policies", "Please contact the library service desk for the full borrowing and fine policies.");
+});
+
+/* ===== Header (same as the dashboard): navigation, account menu, About ===== */
+const HEADER_NAV = [
+    { text: "My Borrowings", nav: "My Borrowing", page: "library_barrowings.html" },
+    { text: "Fines & Payments", nav: "Fines & Payment", page: "library_payment.html" },
+];
+const ACCOUNT_SETTINGS_PAGE = "account_setting.html";
+let isLaunching = false;
+
+function goTo(page) {
+    if (isLaunching) return;
+    isLaunching = true;
+    fadeOutThen(() => { window.location.href = page; });
+}
+window.addEventListener("pageshow", (e) => { if (e.persisted) isLaunching = false; });
+
+function buildHeaderNav() {
+    const host = $("headerNav");
+    HEADER_NAV.forEach((config) => {
+        const link = document.createElement("a");
+        link.className = "nav-link";
+        link.href = config.page;
+        link.textContent = config.nav;
+        link.addEventListener("click", (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+            e.preventDefault();
+            goTo(config.page);
+        });
+        host.appendChild(link);
+    });
+
+    const about = document.createElement("button");
+    about.type = "button";
+    about.className = "nav-link";
+    about.textContent = "About";
+    about.addEventListener("click", openAbout);
+    host.appendChild(about);
+}
+
+/* Profile control */
+function renderProfileBubble(info) {
+    $("profileAvatar").replaceChildren(buildAvatar(info));
+    $("pdAvatar").replaceChildren(buildAvatar(info));
+    $("pdName").textContent = info.name || "Student";
+}
+function buildAvatar(info) {
+    if (info.profile_picture) {
+        const avatar = document.createElement("img");
+        avatar.className = "avatar";
+        avatar.alt = "";
+        avatar.src = info.profile_picture;
+        avatar.onerror = () => avatar.replaceWith(makeInitialsAvatar(info.name));
+        return avatar;
+    }
+    return makeInitialsAvatar(info.name);
+}
+function makeInitialsAvatar(name) {
+    const e = document.createElement("div");
+    e.className = "avatar initials";
+    e.textContent = (name || "User").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "U";
+    return e;
+}
+async function loadProfile() {
+    try { renderProfileBubble(await api.getUserInfo(loggedInEmail)); }
+    catch (_) { renderProfileBubble({ name: "Student", profile_picture: null }); }
+}
+$("accountSettingsBtn").addEventListener("click", () => goTo(ACCOUNT_SETTINGS_PAGE));
+
+$("signoutBtn").addEventListener("click", async () => {
+    if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
+    fadeOutThen(() => {
+        try { sessionStorage.removeItem("session_user"); } catch (_) { }
+        window.location.href = LOGIN_PAGE;
+    });
+});
+
+/* Header menus (account dropdown + mobile nav panel) */
+const headerMenus = [
+    { btn: $("profileBtn"), panel: $("profileDropdown") },
+    { btn: $("menuBtn"), panel: $("headerNav") },
+];
+function setMenuOpen(menu, open) {
+    menu.panel.classList.toggle("open", open);
+    menu.btn.setAttribute("aria-expanded", String(open));
+}
+function anyHeaderMenuOpen() { return headerMenus.some((m) => m.panel.classList.contains("open")); }
+function closeHeaderMenus() { headerMenus.forEach((m) => setMenuOpen(m, false)); }
+headerMenus.forEach((menu) => {
+    menu.btn.addEventListener("click", () => {
+        const willOpen = !menu.panel.classList.contains("open");
+        headerMenus.forEach((m) => setMenuOpen(m, m === menu && willOpen));
+    });
+});
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-menu, #headerNav, #menuBtn")) closeHeaderMenus();
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", closeHeaderMenus);
+
+/* About dialog */
+function openAbout() {
+    closeHeaderMenus();
+    $("aboutOverlay").hidden = false;
+    $("aboutClose").focus();
+}
+function closeAbout() { $("aboutOverlay").hidden = true; }
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutOverlay").addEventListener("click", (e) => { if (e.target === $("aboutOverlay")) closeAbout(); });
+document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("aboutOverlay").hidden) { closeAbout(); return; }
+    if (anyHeaderMenuOpen()) closeHeaderMenus(); // Esc closes an open menu
+});
+
+/* ===== Background cycling (same as the dashboard) ===== */
+let bgIndex = 0;
+let activeLayer = "bg";
+function setBackground(layer, src) { layer.style.backgroundImage = `url("${src}")`; }
+function rotateBackground() {
+    const next = activeLayer === "bg" ? "bgNext" : "bg";
+    setBackground($(next), BACKGROUND_IMAGES[bgIndex]);
+    $(next).style.opacity = 1;
+    $(activeLayer).style.opacity = 0;
+    activeLayer = next;
+    bgIndex = (bgIndex + 1) % BACKGROUND_IMAGES.length;
+}
+function preloadImage(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = img.onerror = () => resolve();
+        img.src = src;
+    });
+}
 
 /* ===== State ===== */
 let records = [];
 let bookInfo = {};
 let tab = "current";
-let selected = null;   // record selected in the table
 let queue = [];        // records waiting to be returned
-let queueSel = null;   // record selected inside the queue
+let searchQuery = "";
 
 const keyOf = (r) => `${r.book_code}|${r.borrowed_on}`;
 const isActive = (r) => r.status === "borrowed" || r.status === "return_requested";
+const inQueue = (r) => queue.some((q) => keyOf(q) === keyOf(r));
+const infoOf = (r) => bookInfo[r.book_code] || {};
+const titleOf = (r) => r.book_title || r.book_code;
 
 function parseLocalDate(s) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
@@ -116,6 +278,10 @@ function fineFor(r) {
     const late = -daysUntil(r.due_date);
     return late > 0 ? late * FINE_PER_DAY : 0;
 }
+function fmtDate(iso) {
+    const d = parseLocalDate(iso);
+    return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : (iso || "—");
+}
 function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -123,109 +289,239 @@ function el(tag, cls, text) {
     return e;
 }
 
+/* ===== Covers ===== */
+const COVER_COLORS = [
+    ["#0B6B3A", "#10312B"],
+    ["#15803D", "#0B3B2A"],
+    ["#1B5349", "#0B2A25"],
+    ["#2F7D5B", "#14423A"],
+    ["#0F5C4D", "#07261F"],
+];
+function coverColors(category) {
+    let h = 0;
+    for (const ch of String(category || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return COVER_COLORS[h % COVER_COLORS.length];
+}
+function makeThumb(r) {
+    const info = infoOf(r);
+    const thumb = el("div", "thumb");
+    const [c1, c2] = coverColors(info.category);
+    thumb.style.setProperty("--c1", c1);
+    thumb.style.setProperty("--c2", c2);
+    const ph = el("span", "ph", "📖");
+    ph.setAttribute("aria-hidden", "true");
+    thumb.appendChild(ph);
+    const url = info.cover_url || info.cover || info.image;
+    if (url) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.addEventListener("load", () => thumb.classList.add("has-img"));
+        img.addEventListener("error", () => img.remove());
+        img.src = url;
+        thumb.appendChild(img);
+    }
+    return thumb;
+}
+
+const CAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+
 /* ===== Table ===== */
+function matchesSearch(r) {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const info = infoOf(r);
+    return `${r.book_title || ""} ${r.book_code} ${info.author_name || ""} ${info.category || ""}`.toLowerCase().includes(q);
+}
+
+function titleCell(r) {
+    const info = infoOf(r);
+    const cell = el("div", "c-title");
+    cell.appendChild(makeThumb(r));
+    const text = el("div", "t-text");
+    const name = el("div", "t-name", titleOf(r));
+    name.title = titleOf(r);
+    text.appendChild(name);
+    if (info.category) {
+        const meta = el("div", "t-meta");
+        meta.appendChild(el("span", "pill-cat", info.category));
+        text.appendChild(meta);
+    }
+    cell.appendChild(text);
+    return cell;
+}
+
+function statusCell(r) {
+    const cell = el("div", "c-status");
+    let cls = "st", label = "On loan";
+    if (r.status === "returned") { cls += " ret"; label = "Returned"; }
+    else if (r.status === "return_requested") { cls += " req"; label = "Return requested"; }
+    else if (daysUntil(r.due_date) < 0) { cls += " over"; label = "Overdue"; }
+    cell.appendChild(el("span", cls, label));
+    const fine = fineFor(r);
+    if (fine > 0) cell.appendChild(el("span", "fine", `₱${fine} fine`));
+    return cell;
+}
+
+function dueCell(r) {
+    const cell = el("div", "c-due");
+    const line = el("div", "dateline");
+    const ic = document.createElement("span");
+    ic.innerHTML = CAL_SVG;
+    line.appendChild(ic);
+    line.appendChild(el("span", "", fmtDate(r.due_date)));
+    cell.appendChild(line);
+    if (r.status === "borrowed") {
+        const d = daysUntil(r.due_date);
+        if (d < 0) cell.appendChild(el("span", "due-chip", `Overdue by ${-d} day${d === -1 ? "" : "s"}`));
+        else if (d === 0) cell.appendChild(el("span", "due-chip", "Due today"));
+        else if (d <= DUE_SOON_DAYS) cell.appendChild(el("span", "due-chip", "Due soon"));
+    }
+    return cell;
+}
+
+function currentRow(r) {
+    const queued = inQueue(r);
+    const row = el("div", "row item cols-current" + (queued ? " sel" : ""));
+
+    const check = el("div", "c-check");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = queued;
+    cb.setAttribute("aria-label", `Add ${titleOf(r)} to the return queue`);
+    cb.addEventListener("change", () => toggleQueue(r));
+    check.appendChild(cb);
+    row.appendChild(check);
+
+    row.appendChild(titleCell(r));
+    row.appendChild(el("div", "c-author", infoOf(r).author_name || "—"));
+    row.appendChild(dueCell(r));
+    row.appendChild(statusCell(r));
+
+    const action = el("div", "c-action");
+    const btn = el("button", "addbtn" + (queued ? " added" : ""), queued ? "✓ In Queue" : "+ Add to Queue");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(queued));
+    if (queued) btn.title = "Remove from the return queue";
+    btn.addEventListener("click", () => toggleQueue(r));
+    action.appendChild(btn);
+    row.appendChild(action);
+    return row;
+}
+
+function historyRow(r) {
+    const row = el("div", "row item cols-history");
+    row.appendChild(titleCell(r));
+    row.appendChild(el("div", "c-author", infoOf(r).author_name || "—"));
+    row.appendChild(el("div", "", fmtDate(r.borrowed_on)));
+    row.appendChild(el("div", "", r.returned_on ? fmtDate(r.returned_on) : "—"));
+    row.appendChild(statusCell(r));
+    return row;
+}
+
 function renderTable() {
     $("tabCurrent").classList.toggle("active", tab === "current");
     $("tabHistory").classList.toggle("active", tab === "history");
+    $("loansTitle").textContent = tab === "current" ? "Your Current Loans" : "Borrowing History";
+    $("loansSub").textContent = tab === "current" ? "Select the books you wish to return." : "Books you have already returned.";
 
     const head = $("tableHead");
     head.textContent = "";
-    (tab === "current"
-        ? ["Book Title", "Borrow Date", "Due Date", "Accumulated Fine"]
-        : ["Book Title", "Borrow Date", "Return Date", "Status"]
-    ).forEach((t) => head.appendChild(el("div", "", t)));
+    head.className = "row head " + (tab === "current" ? "cols-current" : "cols-history");
+    const heads = tab === "current"
+        ? [["c-check", ""], ["c-title", "Book Title"], ["c-author", "Author"], ["c-due", "Due Date"], ["c-status", "Status"], ["c-action", "Action"]]
+        : [["c-title", "Book Title"], ["c-author", "Author"], ["", "Borrow Date"], ["", "Return Date"], ["c-status", "Status"]];
+    heads.forEach(([cls, t]) => head.appendChild(el("div", cls, t)));
 
-    const rows = tab === "current"
+    const base = tab === "current"
         ? records.filter(isActive).sort((a, b) => a.due_date.localeCompare(b.due_date))
         : records.filter((r) => r.status === "returned").sort((a, b) => (b.returned_on || "").localeCompare(a.returned_on || ""));
+    const rows = base.filter(matchesSearch);
 
     const host = $("rows");
     host.textContent = "";
     if (!rows.length) {
-        host.appendChild(el("div", "empty", tab === "current"
-            ? "You have no borrowed books. Visit the Library Catalog to borrow one."
-            : "You have no returned books yet."));
+        host.appendChild(el("div", "empty", base.length
+            ? "No books match your search."
+            : tab === "current"
+                ? "You have no borrowed books. Visit the Library Catalog to borrow one."
+                : "You have no returned books yet."));
         return;
     }
-
-    rows.forEach((r) => {
-        const row = el("div", "row item" + (selected && keyOf(selected) === keyOf(r) ? " sel" : ""));
-        const title = el("div", "", r.book_title || r.book_code);
-        title.title = r.book_title || r.book_code;
-        row.appendChild(title);
-        row.appendChild(el("div", "", r.borrowed_on));
-        if (tab === "current") {
-            row.appendChild(el("div", "", r.due_date));
-            const fine = fineFor(r);
-            row.appendChild(el("div", fine > 0 ? "red" : "", `₱${fine}`));
-        } else {
-            row.appendChild(el("div", "", r.returned_on || "—"));
-            row.appendChild(el("div", "", "Returned"));
-        }
-        row.addEventListener("click", () => { selected = r; renderTable(); renderSelected(); });
-        host.appendChild(row);
-    });
-}
-
-/* ===== Selected book panel ===== */
-function statusText(r) {
-    if (r.status === "returned") return "Returned";
-    if (r.status === "return_requested") return "Return requested";
-    const d = daysUntil(r.due_date);
-    if (d < 0) return `Overdue by ${-d} day${d === -1 ? "" : "s"}`;
-    if (d === 0) return "Due today";
-    return `Due in ${d} day${d === 1 ? "" : "s"}`;
-}
-
-function renderSelected() {
-    const r = selected;
-    if (!r) {
-        $("cover").textContent = "B";
-        $("bookName").textContent = "No book selected";
-        $("bookDesc").textContent = "Select a book to view details.";
-        return;
-    }
-    const info = bookInfo[r.book_code] || {};
-    $("cover").textContent = (r.book_title || "B").trim()[0].toUpperCase();
-    $("bookName").textContent = r.book_title || r.book_code;
-    const d = $("bookDesc");
-    d.textContent = "";
-    [info.author_name, `${r.book_code}${info.category ? " · " + info.category : ""}`, statusText(r)]
-        .filter(Boolean)
-        .forEach((line) => { d.appendChild(el("div", "", line)); });
+    rows.forEach((r) => host.appendChild(tab === "current" ? currentRow(r) : historyRow(r)));
 }
 
 /* ===== Return queue ===== */
+const EMPTY_ART = '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+    '<circle cx="60" cy="60" r="50" fill="#E3EEE7"/>' +
+    '<path d="M30 78c-8-6-10-16-6-26 8 2 13 8 14 16M90 78c8-6 10-16 6-26-8 2-13 8-14 16" fill="none" stroke="#2F7F68" stroke-width="3" stroke-linecap="round"/>' +
+    '<rect x="34" y="72" width="52" height="12" rx="2" fill="#10312B"/>' +
+    '<rect x="38" y="60" width="46" height="12" rx="2" fill="#0B6B3A"/>' +
+    '<rect x="34" y="48" width="50" height="12" rx="2" fill="#1B5349"/>' +
+    '<g stroke="#EFE9D6" stroke-width="1.6" stroke-linecap="round"><path d="M70 78h12M72 66h10M68 54h12"/></g>' +
+    '</svg>';
+
 function renderQueue() {
+    const n = queue.length;
+    $("queueCount").textContent = `${n} book${n === 1 ? "" : "s"} selected`;
+    const btn = $("receiptBtn");
+    btn.classList.toggle("is-empty", n === 0);
+    btn.setAttribute("aria-disabled", String(n === 0));
+
     const host = $("queue");
     host.textContent = "";
+    if (!n) {
+        const empty = el("div", "queue-empty");
+        const art = document.createElement("div");
+        art.innerHTML = EMPTY_ART;
+        empty.appendChild(art);
+        empty.appendChild(el("strong", "", "No books in your queue"));
+        empty.appendChild(el("span", "", "Add books from your current loans to start your return process."));
+        host.appendChild(empty);
+        return;
+    }
     queue.forEach((r) => {
-        const item = el("div", "qitem" + (queueSel && keyOf(queueSel) === keyOf(r) ? " sel" : ""), r.book_title || r.book_code);
-        item.title = r.book_title || r.book_code;
-        item.addEventListener("click", () => { queueSel = r; renderQueue(); });
+        const item = el("div", "qitem");
+        item.appendChild(makeThumb(r));
+        const text = el("div", "q-text");
+        const name = el("div", "q-name", titleOf(r));
+        name.title = titleOf(r);
+        text.appendChild(name);
+        text.appendChild(el("div", "q-sub", `${infoOf(r).author_name || r.book_code} · Due ${fmtDate(r.due_date)}`));
+        item.appendChild(text);
+        const rm = el("button", "q-remove", "✕");
+        rm.type = "button";
+        rm.setAttribute("aria-label", `Remove ${titleOf(r)} from the queue`);
+        rm.addEventListener("click", () => removeFromQueue(r));
+        item.appendChild(rm);
         host.appendChild(item);
     });
 }
 
-$("addBtn").addEventListener("click", async () => {
-    if (!selected) { await messagebox.showwarning("No Book Selected", "Please select a book from the table first."); return; }
-    if (selected.status === "returned") { await messagebox.showinfo("Already Returned", "This book has already been returned."); return; }
-    if (selected.status === "return_requested") { await messagebox.showinfo("Return Requested", "A return has already been requested for this book."); return; }
-    if (daysUntil(selected.due_date) < 0) {
-        await messagebox.showwarning("Overdue Book", "This book is overdue. Please return it from Fines & Payments.");
-        return;
-    }
-    if (queue.some((q) => keyOf(q) === keyOf(selected))) { await messagebox.showinfo("Already Added", "This book is already in your return queue."); return; }
-    queue.push(selected);
+function removeFromQueue(r) {
+    queue = queue.filter((q) => keyOf(q) !== keyOf(r));
+    renderTable();
     renderQueue();
-});
+}
 
-$("removeBtn").addEventListener("click", async () => {
-    if (!queueSel) { await messagebox.showwarning("Nothing Selected", "Please select a book in the Return Queue to remove."); return; }
-    queue = queue.filter((q) => keyOf(q) !== keyOf(queueSel));
-    queueSel = null;
+async function addToQueue(r) {
+    if (r.status === "returned") { await messagebox.showinfo("Already Returned", "This book has already been returned."); return false; }
+    if (r.status === "return_requested") { await messagebox.showinfo("Return Requested", "A return has already been requested for this book."); return false; }
+    if (daysUntil(r.due_date) < 0) {
+        await messagebox.showwarning("Overdue Book", "This book is overdue. Please return it from Fines & Payments.");
+        return false;
+    }
+    if (inQueue(r)) { await messagebox.showinfo("Already Added", "This book is already in your return queue."); return false; }
+    queue.push(r);
+    return true;
+}
+
+async function toggleQueue(r) {
+    if (inQueue(r)) queue = queue.filter((q) => keyOf(q) !== keyOf(r));
+    else await addToQueue(r);
+    renderTable();   // also re-syncs the checkbox if the book could not be added
     renderQueue();
-});
+}
 
 /* ===== Receipt ===== */
 function pad(n) { return String(n).padStart(2, "0"); }
@@ -283,11 +579,8 @@ $("receiptBtn").addEventListener("click", async () => {
         const receipt = buildReceipt(r.records || queue);
         downloadText(`return-receipt-${receipt.stamp}.txt`, receipt.text);
         queue = [];
-        queueSel = null;
-        selected = null;
         await load();
         renderQueue();
-        renderSelected();
         await messagebox.showinfo("Return Requested", "Your receipt has been downloaded. Please bring it with your book(s) to the librarian's desk.");
     } catch (e) {
         await messagebox.showerror("Error", `An error occurred: ${e}`);
@@ -296,9 +589,10 @@ $("receiptBtn").addEventListener("click", async () => {
     }
 });
 
-/* ===== Tabs, loading ===== */
-$("tabCurrent").addEventListener("click", () => { tab = "current"; selected = null; renderTable(); renderSelected(); });
-$("tabHistory").addEventListener("click", () => { tab = "history"; selected = null; renderTable(); renderSelected(); });
+/* ===== Tabs, search, loading ===== */
+$("tabCurrent").addEventListener("click", () => { tab = "current"; renderTable(); });
+$("tabHistory").addEventListener("click", () => { tab = "history"; renderTable(); });
+$("search").addEventListener("input", (e) => { searchQuery = e.target.value; renderTable(); });
 
 async function load() {
     const [bor, books] = await Promise.all([api.getBorrowings(loggedInEmail), api.getBooks()]);
@@ -309,6 +603,17 @@ async function load() {
 }
 
 /* ===== Start ===== */
-load()
-    .catch((e) => messagebox.showerror("Error", `An error occurred: ${e}`))
-    .then(() => { $("app").classList.remove("hidden"); });
+buildHeaderNav();
+loadProfile();
+renderQueue();
+Promise.all([
+    load().catch((e) => messagebox.showerror("Error", `An error occurred: ${e}`)),
+    Promise.race([preloadImage(BACKGROUND_IMAGES[0]), new Promise((r) => setTimeout(r, 3000))]),
+]).then(() => {
+    setBackground($("bg"), BACKGROUND_IMAGES[0]);
+    $("bg").style.opacity = 1;
+    bgIndex = 1 % BACKGROUND_IMAGES.length;
+    $("app").classList.remove("hidden");
+    BACKGROUND_IMAGES.slice(1).forEach(preloadImage);
+    if (BACKGROUND_IMAGES.length > 1) setInterval(rotateBackground, 10000);
+});
