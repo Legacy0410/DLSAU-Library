@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Borrowing Guidelines</title>
+    <link rel="stylesheet" href="borrowing_guidelines.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <header>
+            <a class="brand" id="brandLink" href="user_dashboard.html" aria-label="Back to dashboard">
+                <img src="images/dlsau_logo.png" alt="De La Salle Araneta University seal" width="52" height="52"
+                    onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-title">University Library</span>
+                    <span class="brand-sub">De La Salle Araneta University</span>
+                </div>
+            </a>
+            <nav id="headerNav" aria-label="Dashboard navigation"></nav>
+
+            <button id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerNav">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <div class="profile-menu">
+                <button id="profileBtn" type="button" aria-label="Account menu" aria-haspopup="menu"
+                    aria-expanded="false" aria-controls="profileDropdown">
+                    <span id="profileAvatar" class="avatar-slot"></span>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 6l5 5 5-5" />
+                    </svg>
+                </button>
+                <div id="profileDropdown" class="profile-dropdown" role="menu">
+                    <div class="pd-head">
+                        <div id="pdAvatar" class="avatar-slot"></div>
+                        <div class="pd-info">
+                            <div class="pd-name" id="pdName"></div>
+                            <div class="pd-role">Student account</div>
+                        </div>
+                    </div>
+                    <div class="pd-divider"></div>
+                    <button id="accountSettingsBtn" class="pd-item" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        Account Settings
+                    </button>
+                    <button id="signoutBtn" class="pd-item danger" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Banner: same cycling background as the dashboard -->
+        <section class="banner">
+            <div class="bgl" id="bg"></div>
+            <div class="bgl" id="bgNext"></div>
+
+            <div class="banner-inner">
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <a id="backBtn" href="user_dashboard.html">← Back to Dashboard</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span>Library Services</span>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span aria-current="page">Borrowing Guidelines</span>
+                </nav>
+                <div class="eyebrow">LIBRARY POLICIES</div>
+                <h1>Borrowing Guidelines</h1>
+                <p class="banner-sub">Everything you need to know about borrowing, returning and fines at the
+                    university library, so every book gets back on the shelf on time.</p>
+            </div>
+
+            <div class="banner-quote" aria-hidden="true">
+                <span>Borrow wisely,<br>read freely,<br>return on time.</span>
+                <svg viewBox="0 0 120 12" width="110" height="12">
+                    <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
+                        stroke-linecap="round" />
+                </svg>
+            </div>
+        </section>
+
+        <main>
+            <!-- Quick facts -->
+            <section class="facts" aria-label="Quick facts">
+                <div class="fact mint">
+                    <svg class="fart" viewBox="0 0 96 96" aria-hidden="true">
+                        <path d="M16 54C8 36 22 17 43 14c21-3 41 8 38 30-3 21-20 38-41 36C28 79 21 67 16 54z"
+                            fill="#CFE6D6" />
+                        <path d="M10 76q4-8 10-10M14 70q2 6-1 10" fill="none" stroke="#A9D3BC" stroke-width="2"
+                            stroke-linecap="round" />
+                        <rect x="24" y="27" width="48" height="44" rx="7" fill="#fff" stroke="#1F6B4A"
+                            stroke-width="3" />
+                        <path d="M24 34a7 7 0 0 1 7-7h34a7 7 0 0 1 7 7v6H24z" fill="#2E7D55" />
+                        <rect x="35" y="19" width="5" height="13" rx="2.5" fill="#fff" stroke="#1F6B4A"
+                            stroke-width="2.5" />
+                        <rect x="56" y="19" width="5" height="13" rx="2.5" fill="#fff" stroke="#1F6B4A"
+                            stroke-width="2.5" />
+                        <g fill="#A9D3BC">
+                            <circle cx="34" cy="50" r="2.6" />
+                            <circle cx="44" cy="50" r="2.6" />
+                            <circle cx="54" cy="50" r="2.6" />
+                            <circle cx="64" cy="50" r="2.6" />
+                            <circle cx="34" cy="59" r="2.6" />
+                            <circle cx="44" cy="59" r="2.6" />
+                            <circle cx="54" cy="59" r="2.6" />
+                            <circle cx="34" cy="67" r="2.6" />
+                            <circle cx="44" cy="67" r="2.6" />
+                        </g>
+                    </svg>
+                    <div class="ftext">
+                        <div class="fnum"><span data-fill="loanDays"></span> days</div>
+                        <div class="flbl">Loan period</div>
+                    </div>
+                </div>
+                <div class="fact cream">
+                    <svg class="fart" viewBox="0 0 96 96" aria-hidden="true">
+                        <path d="M14 46C13 27 30 14 50 15c19 1 33 15 31 33-2 20-19 34-39 32C27 79 15 63 14 46z"
+                            fill="#F7E3B8" />
+                        <rect x="24" y="63" width="50" height="13" rx="2.5" fill="#E8B730" />
+                        <rect x="30" y="66" width="44" height="7" rx="1.5" fill="#FFF3D0" />
+                        <rect x="20" y="50" width="52" height="13" rx="2.5" fill="#2E8B5E" />
+                        <rect x="26" y="53" width="46" height="7" rx="1.5" fill="#E4F2E9" />
+                        <rect x="26" y="37" width="50" height="13" rx="2.5" fill="#1F6B4A" />
+                        <rect x="32" y="40" width="44" height="7" rx="1.5" fill="#D9ECE0" />
+                        <path d="M26 30l44-6 3 9-44 6z" fill="#E8B730" />
+                        <path d="M28 33l42-5" stroke="#FFF3D0" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                    <div class="ftext">
+                        <div class="fnum"><span data-fill="maxBooks"></span> books</div>
+                        <div class="flbl">Borrowed at one time</div>
+                    </div>
+                </div>
+                <div class="fact mint">
+                    <svg class="fart" viewBox="0 0 96 96" aria-hidden="true">
+                        <path d="M16 54C8 36 22 17 43 14c21-3 41 8 38 30-3 21-20 38-41 36C28 79 21 67 16 54z"
+                            fill="#CFE6D6" />
+                        <path d="M10 76q4-8 10-10M14 70q2 6-1 10" fill="none" stroke="#A9D3BC" stroke-width="2"
+                            stroke-linecap="round" />
+                        <path d="M48 22c-12 0-18 10-18 22v9l-7 9h50l-7-9v-9c0-12-6-22-18-22z" fill="#F2B632"
+                            stroke="#C98A12" stroke-width="2" stroke-linejoin="round" />
+                        <path d="M38 34c-4 4-5 9-5 15" fill="none" stroke="#FBD772" stroke-width="3"
+                            stroke-linecap="round" />
+                        <circle cx="48" cy="19" r="3.8" fill="#E09A1F" />
+                        <path d="M42 64a6 6 0 0 0 12 0z" fill="#E09A1F" />
+                        <g stroke="#E8B730" stroke-width="2.6" stroke-linecap="round">
+                            <path d="M22 28l5 5M74 28l-5 5M48 8v6" />
+                        </g>
+                    </svg>
+                    <div class="ftext">
+                        <div class="fnum"><span data-fill="dueSoonDays"></span> days</div>
+                        <div class="flbl">&ldquo;Due soon&rdquo; reminder</div>
+                    </div>
+                </div>
+                <div class="fact cream">
+                    <svg class="fart" viewBox="0 0 96 96" aria-hidden="true">
+                        <path d="M14 46C13 27 30 14 50 15c19 1 33 15 31 33-2 20-19 34-39 32C27 79 15 63 14 46z"
+                            fill="#F7E3B8" />
+                        <circle cx="48" cy="49" r="26" fill="#F2B632" stroke="#D99A18" stroke-width="3" />
+                        <circle cx="48" cy="49" r="19" fill="none" stroke="#FBD772" stroke-width="2.5" />
+                        <text x="48" y="58" text-anchor="middle" font-size="26" font-weight="800"
+                            font-family="Segoe UI, Arial, sans-serif" fill="#7A4B00">₱</text>
+                        <g stroke="#E8B730" stroke-width="2.6" stroke-linecap="round">
+                            <path d="M72 22l-4 5M80 30l-6 3M64 16l-2 6" />
+                        </g>
+                    </svg>
+                    <div class="ftext">
+                        <div class="fnum">₱<span data-fill="finePerDay"></span> / day</div>
+                        <div class="flbl">Overdue fine</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How it works -->
+            <section class="card" aria-labelledby="howTitle">
+                <h2 id="howTitle">How borrowing works</h2>
+                <ol class="steps">
+                    <li>
+                        <span class="snum" aria-hidden="true">1</span>
+                        <h3>Find a book</h3>
+                        <p>Search the Library Catalog by title, author or book code.</p>
+                    </li>
+                    <li>
+                        <span class="snum" aria-hidden="true">2</span>
+                        <h3>Borrow it</h3>
+                        <p>Choose a book marked <strong>Available now</strong> and confirm your borrowing.</p>
+                    </li>
+                    <li>
+                        <span class="snum" aria-hidden="true">3</span>
+                        <h3>Read and keep track</h3>
+                        <p>Your due date is listed under <strong>My Borrowing</strong>.</p>
+                    </li>
+                    <li>
+                        <span class="snum" aria-hidden="true">4</span>
+                        <h3>Return on time</h3>
+                        <p>Add the book to your return queue and proceed with the return before it is due.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Rules -->
+            <section class="card" aria-labelledby="rulesTitle">
+                <h2 id="rulesTitle">Borrowing rules</h2>
+                <div class="rules">
+                    <details class="rule" open>
+                        <summary>Borrowing a book</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>You must be signed in with your student account.</li>
+                                <li>Only books marked <strong>Available now</strong> in the catalog can be borrowed.
+                                </li>
+                                <li>You can borrow up to <span data-fill="maxBooks"></span> books at the same time.
+                                </li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="rule">
+                        <summary>Loan period and due dates</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>Each book is lent for <span data-fill="loanDays"></span> days, counted from the
+                                    day you borrow it.</li>
+                                <li>The due date of every book is shown under <strong>My Borrowing</strong>.</li>
+                                <li>Books due within <span data-fill="dueSoonDays"></span> days are tagged
+                                    <strong>Due soon</strong>.
+                                </li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="rule">
+                        <summary>Returning books</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>Open <strong>My Borrowing</strong>, select the books you are returning and add
+                                    them to your return queue.</li>
+                                <li>Choose <strong>Proceed to Return</strong> to finish. Keep your return receipt.
+                                </li>
+                                <li>Overdue books are returned from <strong>Fines &amp; Payment</strong> so the fine can
+                                    be
+                                    settled.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="rule">
+                        <summary>Overdue books and fines</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>A fine of ₱<span data-fill="finePerDay"></span> is charged for every day a book is
+                                    overdue.</li>
+                                <li>The fine keeps growing until the book is returned.</li>
+                                <li>Once an overdue book is returned, its fine becomes ready for payment under
+                                    <strong>Fines &amp; Payment</strong>.
+                                </li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="rule">
+                        <summary>Lost or damaged books</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>Tell the library service desk as soon as a book is lost or damaged.</li>
+                                <li>Library staff will assess the fine. It then appears under
+                                    <strong>Fines &amp; Payment</strong> as an unpaid fine.
+                                </li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="rule">
+                        <summary>Paying fines</summary>
+                        <div class="rbody">
+                            <ul>
+                                <li>Pay one fine or all fines at once from <strong>Fines &amp; Payment</strong>.</li>
+                                <li>Accepted methods: GCash, Maya, and credit or debit card.</li>
+                                <li>Every payment gets a reference number and a downloadable receipt.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <div class="helpbar">
+                <span class="help-ic" aria-hidden="true">i</span>
+                <div class="help-text">
+                    <strong>Need help?</strong>
+                    <span>If you have any questions about these guidelines, contact the library service
+                        desk.</span>
+                </div>
+                <a class="help-btn" href="mailto:library@dlsau.edu.ph">Contact Support <span
+                        aria-hidden="true">›</span></a>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="sf-main">
+                <div class="sf-brand">
+                    <div class="sf-brand-row">
+                        <img src="images/dlsau_logo.png" alt="" width="48" height="48"
+                            onerror="this.style.display='none'">
+                        <div>
+                            <div class="sf-title">University Library</div>
+                            <div class="sf-sub">De La Salle Araneta University</div>
+                        </div>
+                    </div>
+                    <p>Discover knowledge. Inspire possibilities.</p>
+                    <p>Your digital gateway to books, learning, and discovery.</p>
+                </div>
+
+                <nav class="sf-col sf-explore" aria-label="Explore">
+                    <h3>Explore</h3>
+                    <button type="button" data-go="Library Catalog">Library Catalog</button>
+                    <button type="button" data-go="My Borrowings">My Borrowing</button>
+                    <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
+                    <button type="button" data-go="Account Settings">Account Settings</button>
+                </nav>
+
+                <nav class="sf-col sf-about" aria-label="About">
+                    <h3>About</h3>
+                    <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                    <button type="button" data-info="about:hours">Service Hours</button>
+                    <button type="button" data-info="about:contact">Contact Us</button>
+                    <button type="button" data-info="about:developers">Meet the Developers</button>
+                </nav>
+
+                <nav class="sf-col sf-services" aria-label="Library services">
+                    <h3>Library Services</h3>
+                    <a href="borrowing_guidelines.html" data-page="borrowing_guidelines.html">Borrowing Guidelines</a>
+                    <button type="button" data-info="services:returns">Return Policies</button>
+                    <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                </nav>
+
+                <div class="sf-col sf-visit">
+                    <h3>Visit Us</h3>
+                    <ul>
+                        <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                        <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                        <li><span data-icon="mail"></span><a href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sf-bar">
+                <div class="sf-bar-inner">
+                    <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                    <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                        data-icon="arrowUp"></button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
+    <div class="overlay" id="aboutOverlay" hidden>
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+            <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
+                onerror="this.style.display='none'">
+            <h2 id="aboutTitle">University Library</h2>
+            <p class="about-sub">De La Salle Araneta University</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
+            <button class="primary" id="aboutClose" type="button">Close</button>
+        </div>
+    </div>
+
+    <script src="borrowing_guidelines.js"></script>
+</body>
+
+</html>

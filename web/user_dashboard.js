@@ -12,9 +12,10 @@ const BACKGROUND_IMAGES = [
 const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
+const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
 
 const MODULES = [
-    { text: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "library_catalog.html" },
+    { text: "Library Catalog", nav: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "library_catalog.html" },
     { text: "My Borrowings", nav: "My Borrowing", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "library_barrowings.html" },
     { text: "Fines & Payments", nav: "Fines & Payment", image_file: "fine.png", desc: "Pay penalties for overdue/damaged books. (Return overdue books here!)", page: "library_payment.html" },
     { text: "Account Settings", nav: "Account Settings", navHidden: true, image_file: "usermanagement.png", desc: "Update your profile picture and change your password.", page: "account_setting.html" },
@@ -227,7 +228,7 @@ const LIBRARY_INFO = {
 };
 const INFO_GROUPS = {
     about: { title: "University Library", keys: ["vision", "hours", "contact", "developers"] },
-    services: { title: "Library Services", keys: ["guidelines", "returns"] },
+    services: { title: "Library Services", keys: ["returns"] },
 };
 
 function showInfoTab(key) {
@@ -324,6 +325,11 @@ function onBoxClick(moduleName) {
     if (!mod) return;
     isLaunching = true;
     fadeOutThen(() => { window.location.href = mod.page; });
+}
+function goToPage(page) {
+    if (isLaunching) return;
+    isLaunching = true;
+    fadeOutThen(() => { window.location.href = page; });
 }
 // Coming back with the browser's Back button: reset the fade and the launch guard
 window.addEventListener("pageshow", (e) => {
@@ -425,7 +431,7 @@ const NAV_MENUS = [
     {
         label: "Library Services",
         items: [
-            { label: "Borrowing Guidelines", info: "services:guidelines" },
+            { label: "Borrowing Guidelines", page: BORROWING_GUIDELINES_PAGE },
             { label: "Return Policies", info: "services:returns" },
             { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
         ],
@@ -456,6 +462,15 @@ function buildNavMenu(group) {
         if (item.href) {
             node = el("a", "nd-item", item.label);
             node.href = item.href;
+        } else if (item.page) {
+            node = el("a", "nd-item", item.label);
+            node.href = item.page;
+            node.addEventListener("click", (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+                e.preventDefault();
+                closeHeaderMenus();
+                goToPage(item.page);
+            });
         } else {
             node = el("button", "nd-item", item.label);
             node.type = "button";
@@ -785,6 +800,13 @@ function hydrateStatic() {
 
     // Footer
     $("footerYear").textContent = new Date().getFullYear();
+    document.querySelectorAll("[data-page]").forEach((e) => {
+        e.addEventListener("click", (ev) => {
+            if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return; // let "open in new tab" work
+            ev.preventDefault();
+            goToPage(e.dataset.page);
+        });
+    });
     document.querySelectorAll("[data-info]").forEach((e) => {
         e.addEventListener("click", () => {
             const [group, key] = e.dataset.info.split(":");
