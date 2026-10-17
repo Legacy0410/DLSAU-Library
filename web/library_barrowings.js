@@ -109,7 +109,6 @@ $("backBtn").addEventListener("click", (e) => {
     e.preventDefault();
     fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; });
 });
-$("exitBtn").addEventListener("click", () => window.close()); // Only works if the tab was opened by a script
 window.addEventListener("pageshow", (e) => { if (e.persisted) $("app").classList.remove("hidden"); });
 
 $("policiesBtn").addEventListener("click", () => {
@@ -132,6 +131,59 @@ function goTo(page) {
 }
 window.addEventListener("pageshow", (e) => { if (e.persisted) isLaunching = false; });
 
+// Dropdown groups in the header (same items as the footer). `info` = "group:tab" for the About / Services popup.
+const NAV_MENUS = [
+    {
+        label: "Library Services",
+        items: [
+            { label: "Borrowing Guidelines", info: "services:guidelines" },
+            { label: "Return Policies", info: "services:returns" },
+            { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
+        ],
+    },
+    {
+        label: "About",
+        items: [
+            { label: "Vision & Mission", info: "about:vision" },
+            { label: "Service Hours", info: "about:hours" },
+            { label: "Contact Us", info: "about:contact" },
+            { label: "Meet the Developers", info: "about:developers" },
+        ],
+    },
+];
+
+function buildNavMenu(group) {
+    const wrap = el("div", "nav-dd");
+    const btn = el("button", "nav-link nav-dd-btn", group.label);
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>');
+
+    const panel = el("div", "nav-dd-menu");
+    panel.setAttribute("role", "menu");
+    group.items.forEach((item) => {
+        let node;
+        if (item.href) {
+            node = el("a", "nd-item", item.label);
+            node.href = item.href;
+        } else {
+            node = el("button", "nd-item", item.label);
+            node.type = "button";
+            node.addEventListener("click", () => {
+                const [g, k] = item.info.split(":");
+                openInfo(g, k);
+            });
+        }
+        node.setAttribute("role", "menuitem");
+        panel.appendChild(node);
+    });
+
+    wrap.append(btn, panel);
+    registerNavMenu(btn, panel);
+    return wrap;
+}
+
 function buildHeaderNav() {
     const host = $("headerNav");
     HEADER_NAV.forEach((config) => {
@@ -147,12 +199,7 @@ function buildHeaderNav() {
         host.appendChild(link);
     });
 
-    const about = document.createElement("button");
-    about.type = "button";
-    about.className = "nav-link";
-    about.textContent = "About";
-    about.addEventListener("click", openAbout);
-    host.appendChild(about);
+    NAV_MENUS.forEach((group) => host.appendChild(buildNavMenu(group)));
 }
 
 /* Profile control */
@@ -197,29 +244,134 @@ const headerMenus = [
     { btn: $("profileBtn"), panel: $("profileDropdown") },
     { btn: $("menuBtn"), panel: $("headerNav") },
 ];
+const navMenus = []; // dropdown groups inside the nav (Library Services, About), added by buildHeaderNav()
+const isCompactHeader = () => window.matchMedia("(max-width: 1100px)").matches;
+
 function setMenuOpen(menu, open) {
     menu.panel.classList.toggle("open", open);
     menu.btn.setAttribute("aria-expanded", String(open));
 }
-function anyHeaderMenuOpen() { return headerMenus.some((m) => m.panel.classList.contains("open")); }
-function closeHeaderMenus() { headerMenus.forEach((m) => setMenuOpen(m, false)); }
+function anyHeaderMenuOpen() { return [...headerMenus, ...navMenus].some((m) => m.panel.classList.contains("open")); }
+function closeNavMenus(except) { navMenus.forEach((m) => { if (m !== except) setMenuOpen(m, false); }); }
+function closeHeaderMenus() { headerMenus.forEach((m) => setMenuOpen(m, false)); closeNavMenus(); }
+
 headerMenus.forEach((menu) => {
     menu.btn.addEventListener("click", () => {
         const willOpen = !menu.panel.classList.contains("open");
         headerMenus.forEach((m) => setMenuOpen(m, m === menu && willOpen));
+        closeNavMenus();
     });
 });
-document.addEventListener("click", (e) => {
-    if (!e.target.closest(".profile-menu, #headerNav, #menuBtn")) closeHeaderMenus();
-});
-window.matchMedia("(min-width: 861px)").addEventListener("change", closeHeaderMenus);
 
-/* About dialog */
-function openAbout() {
+function registerNavMenu(btn, panel) {
+    const menu = { btn, panel };
+    navMenus.push(menu);
+    btn.addEventListener("click", () => {
+        if (isCompactHeader()) return; // inside the collapsed menu the groups are always open
+        const willOpen = !panel.classList.contains("open");
+        setMenuOpen(headerMenus[0], false); // close the account dropdown
+        closeNavMenus(menu);
+        setMenuOpen(menu, willOpen);
+    });
+}
+
+document.addEventListener("click", (e) => {
+    if (e.target.closest(".profile-menu, .nav-dd, #menuBtn")) return;
+    if (e.target.closest("#headerNav")) { closeNavMenus(); return; } // keep the collapsed menu open
     closeHeaderMenus();
+});
+window.matchMedia("(min-width: 1101px)").addEventListener("change", closeHeaderMenus);
+
+/* About / Library Services dialog (opened from the header and the footer) */
+const LIBRARY_CONTACT = {
+    lines: [
+        "De La Salle Araneta University",
+        "Location:",
+        "3rd Floor, Life Science Building",
+        "Salvador Araneta Campus, 303 Victoneta Ave.",
+        "Potrero, Malabon City",
+        "1475 Metro Manila, Philippines",
+    ],
+    phone: "(02) 8330-9128 loc. 112",
+    email: "library@dlsau.edu.ph",
+};
+/* Meet the Developers: one entry per person, e.g. { name: "Juan Dela Cruz", role: "Lead Developer", photo: "images/juan.jpg" }.
+   `photo` is optional (initials are shown without it). An empty list shows "will be posted soon". */
+const DEVELOPERS = [];
+
+const LIBRARY_INFO = {
+    vision: { label: "Vision & Mission", paragraphs: [] },
+    hours: { label: "Service Hours", paragraphs: [] },
+    contact: { label: "Contact Us", contact: true },
+    developers: { label: "Meet the Developers", developers: true },
+    guidelines: { label: "Borrowing Guidelines", paragraphs: [] },
+    returns: { label: "Return Policies", paragraphs: [] },
+};
+const INFO_GROUPS = {
+    about: { title: "University Library", keys: ["vision", "hours", "contact", "developers"] },
+    services: { title: "Library Services", keys: ["guidelines", "returns"] },
+};
+
+function showInfoTab(key) {
+    document.querySelectorAll("#aboutTabs .about-tab").forEach((b) => {
+        const on = b.dataset.key === key;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+    });
+    const info = LIBRARY_INFO[key];
+    const panel = $("aboutPanel");
+    panel.replaceChildren();
+    if (info.contact) {
+        const c = LIBRARY_CONTACT;
+        const addr = el("p");
+        addr.append(el("strong", null, c.lines[0]));
+        c.lines.slice(1).forEach((line) => addr.append(document.createElement("br"), line));
+        const reach = el("p");
+        const mail = el("a", null, c.email);
+        mail.href = "mailto:" + c.email;
+        reach.append("T: " + c.phone, document.createElement("br"), mail);
+        panel.append(addr, reach);
+    } else if (info.developers) {
+        if (!DEVELOPERS.length) {
+            panel.appendChild(el("p", "about-empty", "Developer profiles will be posted soon."));
+        } else {
+            const grid = el("div", "dev-grid");
+            DEVELOPERS.forEach((d) => {
+                const card = el("div", "dev");
+                card.appendChild(buildAvatar({ name: d.name, profile_picture: d.photo }));
+                card.appendChild(el("div", "name", d.name));
+                if (d.role) card.appendChild(el("div", "role", d.role));
+                grid.appendChild(card);
+            });
+            panel.appendChild(grid);
+        }
+    } else if (info.paragraphs.length) {
+        info.paragraphs.forEach((t) => panel.appendChild(el("p", null, t)));
+    } else {
+        panel.appendChild(el("p", "about-empty", "This information will be posted soon."));
+    }
+}
+
+function openInfo(group, key) {
+    closeHeaderMenus();
+    const g = INFO_GROUPS[group];
+    $("aboutTitle").textContent = g.title;
+    const tabs = $("aboutTabs");
+    tabs.replaceChildren();
+    g.keys.forEach((k) => {
+        const b = el("button", "about-tab", LIBRARY_INFO[k].label);
+        b.type = "button";
+        b.dataset.key = k;
+        b.setAttribute("role", "tab");
+        b.addEventListener("click", () => showInfoTab(k));
+        tabs.appendChild(b);
+    });
+    showInfoTab(key || g.keys[0]);
     $("aboutOverlay").hidden = false;
     $("aboutClose").focus();
 }
+
+function openAbout() { openInfo("about"); }
 function closeAbout() { $("aboutOverlay").hidden = true; }
 $("aboutClose").addEventListener("click", closeAbout);
 $("aboutOverlay").addEventListener("click", (e) => { if (e.target === $("aboutOverlay")) closeAbout(); });
@@ -228,6 +380,42 @@ document.addEventListener("keydown", (e) => {
     if (!$("aboutOverlay").hidden) { closeAbout(); return; }
     if (anyHeaderMenuOpen()) closeHeaderMenus(); // Esc closes an open menu
 });
+
+/* Header slims down once the page is scrolled; footer links */
+const FOOTER_PAGES = {
+    "Library Catalog": "library_catalog.html",
+    "My Borrowings": "library_barrowings.html",
+    "Fines & Payments": "library_payment.html",
+    "Account Settings": ACCOUNT_SETTINGS_PAGE,
+};
+const ICON_PATHS = {
+    pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>',
+    arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+};
+function iconSvg(name) {
+    return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
+}
+function hydrateChrome() {
+    document.querySelectorAll("[data-icon]").forEach((e) => { e.innerHTML = iconSvg(e.dataset.icon); });
+    document.querySelectorAll("[data-go]").forEach((e) => {
+        e.addEventListener("click", () => goTo(FOOTER_PAGES[e.dataset.go]));
+    });
+
+    const syncHeader = () => $("app").classList.toggle("scrolled", $("stage").scrollTop > 10);
+    $("stage").addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
+
+    $("footerYear").textContent = new Date().getFullYear();
+    document.querySelectorAll("[data-info]").forEach((e) => {
+        e.addEventListener("click", () => {
+            const [group, key] = e.dataset.info.split(":");
+            openInfo(group, key);
+        });
+    });
+    $("backToTop").addEventListener("click", () => $("stage").scrollTo({ top: 0, behavior: "smooth" }));
+}
 
 /* ===== Background cycling (same as the dashboard) ===== */
 let bgIndex = 0;
@@ -547,11 +735,28 @@ function buildReceipt(recs) {
     lines.push("", "-".repeat(48),
         "Please present this receipt and the book(s) at the",
         "librarian's desk to complete your return.");
-    return { stamp, text: lines.join("\r\n") };
+    return { stamp, text: lines.join("\r\n"), now, recs };
+}
+
+/* PDF version of the receipt (letter size). The layout and wording live in receipt_pdf.js (RECEIPT_TEMPLATE). */
+async function buildReceiptPdf(receipt) {
+    return ReceiptPDF.build({
+        ref: `RR-${receipt.stamp}`,
+        student: { name: ($("pdName").textContent || "").trim(), email: loggedInEmail },
+        issued: receipt.now,
+        books: receipt.recs.map((r) => ({
+            title: titleOf(r),
+            code: r.book_code,
+            borrowed: fmtDate(r.borrowed_on),
+            due: fmtDate(r.due_date),
+        })),
+    });
 }
 
 function downloadText(filename, text) {
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    downloadBlob(filename, new Blob([text], { type: "text/plain;charset=utf-8" }));
+}
+function downloadBlob(filename, blob) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -577,7 +782,11 @@ $("receiptBtn").addEventListener("click", async () => {
         const r = await api.requestReturn(loggedInEmail, queue.map((q) => q.book_code));
         if (!r.success) { await messagebox.showwarning("Cannot Request Return", r.msg || "The return could not be requested."); return; }
         const receipt = buildReceipt(r.records || queue);
-        downloadText(`return-receipt-${receipt.stamp}.txt`, receipt.text);
+        try {
+            downloadBlob(`return-receipt-${receipt.stamp}.pdf`, await buildReceiptPdf(receipt));
+        } catch (_) {
+            downloadText(`return-receipt-${receipt.stamp}.txt`, receipt.text); // fall back to the plain-text receipt
+        }
         queue = [];
         await load();
         renderQueue();
@@ -604,6 +813,7 @@ async function load() {
 
 /* ===== Start ===== */
 buildHeaderNav();
+hydrateChrome();
 loadProfile();
 renderQueue();
 Promise.all([

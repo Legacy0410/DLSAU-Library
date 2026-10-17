@@ -65,95 +65,158 @@
             </div>
         </header>
 
-        <!-- Banner: same cycling background as the dashboard -->
-        <section class="banner">
-            <div class="bgl" id="bg"></div>
-            <div class="bgl" id="bgNext"></div>
+        <!-- Page: scrolls beneath the header, footer at the end -->
+        <div id="stage">
 
-            <div class="banner-inner">
-                <a id="backBtn" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
-                <div class="eyebrow">BOOK RETURN</div>
-                <h1>Return Your Books</h1>
-                <p class="banner-sub">Select the books you want to return and add them to your return queue. Once
-                    you're ready, proceed with the return.</p>
-            </div>
+            <!-- Banner: same cycling background as the dashboard -->
+            <section class="banner">
+                <div class="bgl" id="bg"></div>
+                <div class="bgl" id="bgNext"></div>
 
-            <div class="banner-quote" aria-hidden="true">
-                <span>Return today,<br>make room for<br>new stories.</span>
-                <svg viewBox="0 0 120 12" width="110" height="12">
-                    <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
-                        stroke-linecap="round" />
-                </svg>
-            </div>
-
-            <button id="exitBtn" type="button" aria-label="Exit">✕</button>
-        </section>
-
-        <main>
-            <!-- Loans / history -->
-            <section class="card loans" aria-labelledby="loansTitle">
-                <div class="loans-head">
-                    <span class="ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="5" y="4" width="14" height="17" rx="2"></rect>
-                            <path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"></path>
-                        </svg>
-                    </span>
-                    <div class="loans-title">
-                        <h2 id="loansTitle">Your Current Loans</h2>
-                        <p id="loansSub">Select the books you wish to return.</p>
-                    </div>
-                    <div class="search">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-                        </svg>
-                        <input id="search" type="search" placeholder="Search your borrowed books..." autocomplete="off"
-                            aria-label="Search your borrowed books">
-                    </div>
+                <div class="banner-inner">
+                    <a id="backBtn" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                    <div class="eyebrow">BOOK RETURN</div>
+                    <h1>Return Your Books</h1>
+                    <p class="banner-sub">Select the books you want to return and add them to your return queue. Once
+                        you're ready, proceed with the return.</p>
                 </div>
 
-                <div class="tabs" role="tablist">
-                    <button id="tabCurrent" class="tab active" type="button" role="tab">Current Borrowings</button>
-                    <button id="tabHistory" class="tab" type="button" role="tab">Borrowing History</button>
+                <div class="banner-quote" aria-hidden="true">
+                    <span>Return today,<br>make room for<br>new stories.</span>
+                    <svg viewBox="0 0 120 12" width="110" height="12">
+                        <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
                 </div>
 
-                <div class="tablewrap" id="tableWrap">
-                    <div class="row head" id="tableHead"></div>
-                    <div id="rows"></div>
-                </div>
             </section>
 
-            <!-- Return queue -->
-            <aside class="card queuecard" aria-labelledby="queueTitle">
-                <div class="queue-head">
-                    <span class="ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-                            <path d="M9 12l2.2 2.2L15.5 10"></path>
-                        </svg>
-                    </span>
-                    <h2 id="queueTitle">Return Queue</h2>
-                    <span class="count-chip" id="queueCount">0 books selected</span>
+            <main>
+                <!-- Loans / history -->
+                <section class="card loans" aria-labelledby="loansTitle">
+                    <div class="loans-head">
+                        <span class="ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="5" y="4" width="14" height="17" rx="2"></rect>
+                                <path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"></path>
+                            </svg>
+                        </span>
+                        <div class="loans-title">
+                            <h2 id="loansTitle">Your Current Loans</h2>
+                            <p id="loansSub">Select the books you wish to return.</p>
+                        </div>
+                        <div class="search">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                            </svg>
+                            <input id="search" type="search" placeholder="Search your borrowed books..."
+                                autocomplete="off" aria-label="Search your borrowed books">
+                        </div>
+                    </div>
+
+                    <div class="tabs" role="tablist">
+                        <button id="tabCurrent" class="tab active" type="button" role="tab">Current Borrowings</button>
+                        <button id="tabHistory" class="tab" type="button" role="tab">Borrowing History</button>
+                    </div>
+
+                    <div class="tablewrap" id="tableWrap">
+                        <div class="row head" id="tableHead"></div>
+                        <div id="rows"></div>
+                    </div>
+                </section>
+
+                <!-- Return queue -->
+                <aside class="card queuecard" aria-labelledby="queueTitle">
+                    <div class="queue-head">
+                        <span class="ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                                <path d="M9 12l2.2 2.2L15.5 10"></path>
+                            </svg>
+                        </span>
+                        <h2 id="queueTitle">Return Queue</h2>
+                        <span class="count-chip" id="queueCount">0 books selected</span>
+                    </div>
+
+                    <div class="queue" id="queue"></div>
+
+                    <button id="receiptBtn" class="proceed is-empty" type="button" aria-disabled="true">
+                        Proceed to Return <span aria-hidden="true">→</span>
+                    </button>
+                </aside>
+            </main>
+
+            <div class="helpbar">
+                <span class="help-ic" aria-hidden="true">i</span>
+                <div class="help-text">
+                    <strong>Need help?</strong>
+                    <span>Make sure to return the books by the due date to avoid fines. If you have any concerns,
+                        contact
+                        the library service desk.</span>
+                </div>
+                <button id="policiesBtn" class="help-link" type="button">View Library Policies <span
+                        aria-hidden="true">›</span></button>
+            </div>
+
+            <footer class="site-footer">
+                <div class="sf-main">
+                    <div class="sf-brand">
+                        <div class="sf-brand-row">
+                            <img src="images/dlsau_logo.png" alt="" width="48" height="48"
+                                onerror="this.style.display='none'">
+                            <div>
+                                <div class="sf-title">University Library</div>
+                                <div class="sf-sub">De La Salle Araneta University</div>
+                            </div>
+                        </div>
+                        <p>Discover knowledge. Inspire possibilities.</p>
+                        <p>Your digital gateway to books, learning, and discovery.</p>
+                    </div>
+
+                    <nav class="sf-col sf-explore" aria-label="Explore">
+                        <h3>Explore</h3>
+                        <button type="button" data-go="Library Catalog">Library Catalog</button>
+                        <button type="button" data-go="My Borrowings">My Borrowing</button>
+                        <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
+                        <button type="button" data-go="Account Settings">Account Settings</button>
+                    </nav>
+
+                    <nav class="sf-col sf-about" aria-label="About">
+                        <h3>About</h3>
+                        <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                        <button type="button" data-info="about:hours">Service Hours</button>
+                        <button type="button" data-info="about:contact">Contact Us</button>
+                        <button type="button" data-info="about:developers">Meet the Developers</button>
+                    </nav>
+
+                    <nav class="sf-col sf-services" aria-label="Library services">
+                        <h3>Library Services</h3>
+                        <button type="button" data-info="services:guidelines">Borrowing Guidelines</button>
+                        <button type="button" data-info="services:returns">Return Policies</button>
+                        <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                    </nav>
+
+                    <div class="sf-col sf-visit">
+                        <h3>Visit Us</h3>
+                        <ul>
+                            <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                            <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                            <li><span data-icon="mail"></span><a
+                                    href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a></li>
+                        </ul>
+                    </div>
                 </div>
 
-                <div class="queue" id="queue"></div>
+                <div class="sf-bar">
+                    <div class="sf-bar-inner">
+                        <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                        <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                            data-icon="arrowUp"></button>
+                    </div>
+                </div>
+            </footer>
 
-                <button id="receiptBtn" class="proceed is-empty" type="button" aria-disabled="true">
-                    Proceed to Return <span aria-hidden="true">→</span>
-                </button>
-            </aside>
-        </main>
-
-        <div class="helpbar">
-            <span class="help-ic" aria-hidden="true">i</span>
-            <div class="help-text">
-                <strong>Need help?</strong>
-                <span>Make sure to return the books by the due date to avoid fines. If you have any concerns, contact
-                    the library service desk.</span>
-            </div>
-            <button id="policiesBtn" class="help-link" type="button">View Library Policies <span
-                    aria-hidden="true">›</span></button>
         </div>
     </div>
 
@@ -180,21 +243,22 @@
         </div>
     </div>
 
-    <!-- About dialog (opened from the header's About item) -->
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
     <div class="overlay" id="aboutOverlay" hidden>
-        <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
             <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
                 onerror="this.style.display='none'">
             <h2 id="aboutTitle">University Library</h2>
             <p class="about-sub">De La Salle Araneta University</p>
-            <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of due dates,
-                and paying fines, all in one place.</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
             <button class="primary" id="aboutClose" type="button">Close</button>
         </div>
     </div>
 
     <script src="books-data.js"></script>
     <script src="librarydb.js"></script>
+    <script src="receipt_pdf.js"></script>
     <script src="library_barrowings.js"></script>
 </body>
 
