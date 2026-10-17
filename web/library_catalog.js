@@ -144,7 +144,7 @@ buildHeaderNav();
 $("signoutBtn").addEventListener("click", async () => {
     if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
     fadeOutThen(() => {
-        try { sessionStorage.removeItem("session_user"); } catch (_) { }
+        try { sessionStorage.removeItem("session_user"); sessionStorage.removeItem("due_banner_dismissed"); } catch (_) { }
         window.location.href = LOGIN_PAGE;
     });
 });
@@ -372,7 +372,7 @@ function render() {
         host.appendChild(d);
     }
     slice.forEach((b) => host.appendChild(bookCard(b)));
-    $("content").scrollTop = 0;
+    scrollToResultsTop();
 
     $("pageInfo").textContent = `Page ${page} of ${pages}`;
     $("prevBtn").disabled = page <= 1;
@@ -380,6 +380,18 @@ function render() {
     renderPager(pages);
     syncChips();
 }
+
+/* ===== Page scroll + hero parallax ===== */
+const panelEl = document.querySelector(".panel");
+// After changing page/filters, bring the top of the results into view (only if the student has scrolled past it)
+function scrollToResultsTop() {
+    const delta = $("content").getBoundingClientRect().top - panelEl.getBoundingClientRect().top;
+    if (delta < 0) panelEl.scrollTop += delta;
+}
+// The hero's photo, tint and text react to how far the page is scrolled (CSS reads --p)
+panelEl.addEventListener("scroll", () => {
+    $("hero").style.setProperty("--p", Math.min(panelEl.scrollTop, 480));
+}, { passive: true });
 
 function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -530,21 +542,41 @@ function setupFeatured() {
     $("featured").hidden = false;
 }
 function showFeatured() {
-    if (!featuredBook) return;
-    $("search").value = featuredBook.book_title;
+    if (featuredBook) showBook(featuredBook);
+}
+
+// Shows one book: narrows the list to its title, jumps to its page, scrolls to its card and flashes it.
+// Used by "View featured book" and by the User Dashboard (library_catalog.html?book=<book_code>).
+function showBook(book) {
+    $("search").value = book.book_title;
     document.querySelector('input[name="category"][value=""]').checked = true;
     document.querySelector('input[name="availability"][value="all"]').checked = true;
     applyFilters();
-    const idx = filtered.findIndex((b) => b.book_code === featuredBook.book_code);
+    const idx = filtered.findIndex((b) => b.book_code === book.book_code);
     if (idx < 0) return;
     page = Math.floor(idx / PAGE_SIZE) + 1;
     render();
-    const card = [...$("results").children].find((c) => c.dataset && c.dataset.code === featuredBook.book_code);
+    const card = [...$("results").children].find((c) => c.dataset && c.dataset.code === book.book_code);
     if (!card) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     card.classList.add("flash");
     setTimeout(() => card.classList.remove("flash"), 2200);
+}
+
+// Opened from the User Dashboard with ?book=<book_code>&q=<title>
+function focusBookFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("book");
+    if (!code) return;
+    const book = allBooks.find((b) => String(b.book_code) === code);
+    if (book) {
+        showBook(book);
+    } else if (params.get("q")) { // book no longer in the list: at least search for its title
+        $("search").value = params.get("q");
+        applyFilters();
+    }
+    history.replaceState(null, "", window.location.pathname); // a refresh shouldn't repeat this
 }
 $("featuredBtn").addEventListener("click", showFeatured);
 
@@ -595,4 +627,5 @@ async function init() {
 
 Promise.all([init(), loadProfile()]).then(() => {
     $("app").classList.remove("hidden");
+    setTimeout(focusBookFromUrl, 450); // after the page has faded in
 });

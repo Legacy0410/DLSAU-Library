@@ -64,38 +64,29 @@
             </div>
         </header>
 
+        <!-- Banner: same cycling background as the borrowings page -->
+        <section class="banner">
+            <div class="bgl" id="bg"></div>
+            <div class="bgl" id="bgNext"></div>
+
+            <div class="banner-inner">
+                <a id="backBtn" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                <div class="eyebrow">FINES &amp; PAYMENTS</div>
+                <h1>Financial Overview</h1>
+                <p class="banner-sub">Return overdue books, settle your fines and keep track of your payments.</p>
+
+                <div class="banner-quote" aria-hidden="true">
+                    <span>Clear your fines,<br>keep the stories<br>flowing.</span>
+                    <svg viewBox="0 0 120 12" width="110" height="12">
+                        <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
         <main>
             <div class="wrap">
-                <nav class="breadcrumb" aria-label="Breadcrumb">
-                    <a href="user_dashboard.html" id="backBtn">← Back to Dashboard</a>
-                    <span class="sep" aria-hidden="true">›</span>
-                    <span aria-current="page">Fines &amp; Payments</span>
-                </nav>
-
-                <!-- decorative bookshelf -->
-                <svg class="shelf-art" viewBox="0 0 360 130" aria-hidden="true">
-                    <path d="M0 128 Q120 70 360 96 L360 130 L0 130 Z" fill="#E3F0E8" />
-                    <g fill="#CFE6D8">
-                        <rect x="12" y="38" width="26" height="82" rx="3" />
-                        <rect x="108" y="14" width="30" height="106" rx="3" />
-                        <rect x="176" y="22" width="28" height="98" rx="3" />
-                    </g>
-                    <g fill="#A9D3BC">
-                        <rect x="44" y="56" width="22" height="64" rx="3" transform="rotate(8 55 120)" />
-                        <rect x="76" y="30" width="26" height="90" rx="3" />
-                        <rect x="144" y="44" width="26" height="76" rx="3" />
-                        <rect x="214" y="30" width="22" height="90" rx="3" transform="rotate(-14 225 120)" />
-                        <rect x="250" y="40" width="22" height="80" rx="3" transform="rotate(-22 261 120)" />
-                    </g>
-                    <path d="M326 118h30v-22q-15 10-30 0z" fill="#D5E9DD" />
-                    <path d="M341 96V62M341 76q-18-4-22-24 18 2 22 24zM341 70q18-4 22-26-18 4-22 26z" fill="#BFDECC"
-                        stroke="#BFDECC" stroke-width="2" stroke-linejoin="round" />
-                </svg>
-
-                <span class="title-bar" aria-hidden="true"></span>
-                <h1>Financial Overview</h1>
-                <p class="sub">Return overdue books, settle your fines and keep track of your payments.</p>
-
                 <section class="hero">
                     <div class="balance" id="balanceCard">
                         <span class="circle c1"></span>
@@ -155,6 +146,64 @@
                 </div>
             </div>
         </main>
+
+        <footer class="site-footer">
+            <div class="sf-main">
+                <div class="sf-brand">
+                    <div class="sf-brand-row">
+                        <img src="images/dlsau_logo.png" alt="" width="48" height="48"
+                            onerror="this.style.display='none'">
+                        <div>
+                            <div class="sf-title">University Library</div>
+                            <div class="sf-sub">De La Salle Araneta University</div>
+                        </div>
+                    </div>
+                    <p>Discover knowledge. Inspire possibilities.</p>
+                    <p>Your digital gateway to books, learning, and discovery.</p>
+                </div>
+
+                <nav class="sf-col sf-explore" aria-label="Explore">
+                    <h3>Explore</h3>
+                    <button type="button" data-go="Library Catalog">Library Catalog</button>
+                    <button type="button" data-go="My Borrowings">My Borrowing</button>
+                    <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
+                    <button type="button" data-go="Account Settings">Account Settings</button>
+                </nav>
+
+                <nav class="sf-col sf-about" aria-label="About">
+                    <h3>About</h3>
+                    <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                    <button type="button" data-info="about:hours">Service Hours</button>
+                    <button type="button" data-info="about:contact">Contact Us</button>
+                    <button type="button" data-info="about:developers">Meet the Developers</button>
+                </nav>
+
+                <nav class="sf-col sf-services" aria-label="Library services">
+                    <h3>Library Services</h3>
+                    <button type="button" data-info="services:guidelines">Borrowing Guidelines</button>
+                    <button type="button" data-info="services:returns">Return Policies</button>
+                    <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                </nav>
+
+                <div class="sf-col sf-visit">
+                    <h3>Visit Us</h3>
+                    <ul>
+                        <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                        <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                        <li><span data-icon="mail"></span><a href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sf-bar">
+                <div class="sf-bar-inner">
+                    <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                    <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                        data-icon="arrowUp"></button>
+                </div>
+            </div>
+        </footer>
     </div>
 
     <!-- Alert dialog -->
@@ -215,15 +264,15 @@
         </div>
     </div>
 
-    <!-- About dialog (opened from the header's About item) -->
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
     <div class="overlay" id="aboutOverlay" hidden>
-        <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
             <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
                 onerror="this.style.display='none'">
             <h2 id="aboutTitle">University Library</h2>
             <p class="about-sub">De La Salle Araneta University</p>
-            <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of due dates,
-                and paying fines, all in one place.</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
             <button class="primary" id="aboutClose" type="button">Close</button>
         </div>
     </div>

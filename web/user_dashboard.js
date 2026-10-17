@@ -13,16 +13,6 @@ const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 
-/* Library Catalog data. The dashboard reuses the same book data the Library Catalog page reads.
-   It looks for a book list in LibraryDB (librarydb.js) first, then in the backend. If your catalog page
-   uses a different function or endpoint, set one of these two and nothing else needs to change:
-     CATALOG_LOADER   - a function returning the books (or a Promise of them), e.g. () => LibraryDB.listBooks()
-     CATALOG_ENDPOINT - a backend path that returns the books, e.g. "/books/list"                       */
-const CATALOG_LOADER = null;
-const CATALOG_ENDPOINT = null;
-const CATALOG_ENDPOINT_GUESSES = ["/books", "/catalog", "/catalog/books", "/books/list"];
-const LIBRARYDB_BOOK_GETTERS = ["getBooks", "getAllBooks", "listBooks", "getCatalog", "books", "catalog"];
-
 const MODULES = [
     { text: "Library Catalog", image_file: "healtheworld.png", desc: "Browse our collection and borrow new books.", page: "library_catalog.html" },
     { text: "My Borrowings", nav: "My Borrowing", image_file: "bookborrow1.png", desc: "Return normal books, and view your current/past borrowings.", page: "library_barrowings.html" },
@@ -133,7 +123,7 @@ document.addEventListener("keydown", (e) => {
 $("signoutBtn").addEventListener("click", async () => {
     if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
     fadeOutThen(() => {
-        try { sessionStorage.removeItem("session_user"); } catch (_) { }
+        try { sessionStorage.removeItem("session_user"); sessionStorage.removeItem("due_banner_dismissed"); } catch (_) { }
         window.location.href = LOGIN_PAGE;
     });
 });
@@ -504,67 +494,25 @@ function buildHeaderNav() {
 }
 
 /* ===== Library Catalog data ===== */
-function firstArray(data) {
-    if (Array.isArray(data)) return data;
-    if (data && typeof data === "object") for (const v of Object.values(data)) if (Array.isArray(v)) return v;
-    return null;
-}
-
+// The same book list the Library Catalog page loads (POST /books, or LibraryDB.getBooks() in demo mode).
+// Book fields: book_code, book_title, author_name, category, publication_year, total_copies, available_copies, cover_url
 function normalizeBook(raw, i) {
     const r = raw || {};
-    const pick = (...keys) => {
-        for (const k of keys) if (r[k] != null && String(r[k]).trim() !== "") return String(r[k]).trim();
-        return "";
-    };
+    const text = (v) => (v == null ? "" : String(v).trim());
     return {
-        id: pick("id", "book_id", "bookId", "isbn", "ISBN") || String(i),
-        title: pick("title", "book_title", "bookTitle", "name"),
-        author: pick("author", "authors", "author_name", "writer"),
-        category: pick("category", "genre", "subject", "type", "format"),
-        isbn: pick("isbn", "ISBN"),
-        cover: pick("cover", "cover_url", "cover_image", "coverImage", "image", "image_url", "img", "thumbnail", "photo"),
+        id: text(r.book_code) || String(i),
+        title: text(r.book_title),
+        author: text(r.author_name),
+        category: text(r.category),
+        cover: text(r.cover_url || r.cover || r.image),
     };
-}
-
-function coverUrl(c) {
-    if (!c) return "";
-    if (c.includes("/") || /^(https?:|data:|blob:)/i.test(c)) return c;
-    return "images/" + c;
-}
-
-// Same POST style as the other backend calls, but a wrong guess must never bounce the user to the login page
-async function postQuiet(path, body) {
-    const res = await fetch(API_URL + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return res.json();
 }
 
 const catalog = {
-    // -> [{ id, title, author, category, isbn, cover }]
+    // -> [{ id (book_code), title, author, category, cover }]
     async getBooks() {
-        const attempts = [];
-        if (CATALOG_LOADER) attempts.push(() => CATALOG_LOADER());
-        if (typeof LibraryDB !== "undefined") {
-            LIBRARYDB_BOOK_GETTERS.forEach((name) => {
-                if (name in LibraryDB) attempts.push(() => (typeof LibraryDB[name] === "function" ? LibraryDB[name]() : LibraryDB[name]));
-            });
-        }
-        if (!DEMO_MODE || CATALOG_ENDPOINT) {
-            (CATALOG_ENDPOINT ? [CATALOG_ENDPOINT] : CATALOG_ENDPOINT_GUESSES)
-                .forEach((path) => attempts.push(() => postQuiet(path, { email: loggedInEmail })));
-        }
-        for (const attempt of attempts) {
-            try {
-                const rows = firstArray(await attempt());
-                if (rows && rows.length) return rows.map(normalizeBook).filter((b) => b.title);
-            } catch (_) { /* try the next source */ }
-        }
-        console.warn("Library Catalog: no book source found. Set CATALOG_LOADER or CATALOG_ENDPOINT at the top of user_dashboard.js.");
-        return [];
+        const rows = DEMO_MODE ? await LibraryDB.getBooks() : await post("/books", {});
+        return (Array.isArray(rows) ? rows : []).map(normalizeBook).filter((b) => b.title);
     },
 };
 
@@ -602,8 +550,8 @@ let activeBorrowings = [];
 let activeCategory = "";
 let searchQuery = "";
 
-/* Bookmarks: remembered in this browser only, per student */
-const savedKey = () => `saved_books:${loggedInEmail}`;
+/* Bookmarks: remembered in this browser only, per student (shared with the Library Catalog page) */
+const savedKey = () => `bookmarks:${loggedInEmail}`; // same key as the Library Catalog page, so bookmarks match on both
 let savedBooks = new Set();
 try { savedBooks = new Set(JSON.parse(localStorage.getItem(savedKey()) || "[]")); } catch (_) { }
 function toggleSaved(id) {
@@ -620,7 +568,7 @@ function coverEl(src, title) {
         wrap.style.setProperty("--cv", COVER_COLORS[[...title].reduce((n, ch) => n + ch.charCodeAt(0), 0) % COVER_COLORS.length]);
         wrap.replaceChildren(document.createTextNode(title));
     };
-    const url = coverUrl(src);
+    const url = src;
     if (!url) { fallback(); return wrap; }
     const img = new Image();
     img.alt = "";
@@ -654,9 +602,28 @@ function renderChips() {
 
 function filteredBooks() {
     const q = searchQuery.trim().toLowerCase();
-    return allBooks.filter((b) =>
-        (!activeCategory || b.category === activeCategory) &&
-        (!q || [b.title, b.author, b.isbn, b.category].some((v) => v.toLowerCase().includes(q))));
+    const list = allBooks.filter((b) => {
+        if (activeCategory && b.category !== activeCategory) return false;
+        if (!q) return true;
+        if (b.title.toLowerCase().startsWith(q)) return true; // "a" -> only titles that start with A
+        if (q.length < 2) return false; // a single letter matches titles only
+        // 2+ characters also find an author (first or last name) or a book code that starts with what was typed
+        const author = " " + b.author.toLowerCase();
+        return author.includes(" " + q) || b.id.toLowerCase().startsWith(q);
+    });
+    if (q) list.sort((a, b) => a.title.localeCompare(b.title)); // search results A-Z
+    return list;
+}
+
+// Opens the Library Catalog on the picked book: library_catalog.html?book=<book_code>&q=<title>
+// (library_catalog.js finds that book, shows it and highlights it)
+function openBook(book) {
+    if (isLaunching) return;
+    const mod = MODULES.find((m) => m.text === "Library Catalog");
+    if (!mod) return;
+    const qs = new URLSearchParams({ book: book.id, q: book.title });
+    isLaunching = true;
+    fadeOutThen(() => { window.location.href = mod.page + "?" + qs.toString(); });
 }
 
 function buildBookCard(book) {
@@ -664,7 +631,7 @@ function buildBookCard(book) {
 
     const main = el("button", "book-main");
     main.type = "button";
-    main.addEventListener("click", () => onBoxClick("Library Catalog"));
+    main.addEventListener("click", () => openBook(book));
     main.append(coverEl(book.cover, book.title), el("div", "b-title", book.title));
     if (book.author) main.appendChild(el("div", "b-author", book.author));
     card.appendChild(main);
@@ -734,7 +701,7 @@ function renderBorrowedList() {
 
     rows.forEach(({ b, due }) => {
         const own = normalizeBook(b.book || b);
-        const bookId = b.book_id ?? b.bookId;
+        const bookId = b.book_code ?? b.book_id ?? b.bookId;
         const found = bookId != null ? allBooks.find((x) => String(x.id) === String(bookId)) : null;
         const title = own.title || (found && found.title) || "Borrowed book";
         const author = own.author || (found && found.author) || "";
@@ -886,14 +853,14 @@ async function renderDashboard() {
     $("statFines").classList.toggle("red", totalFines > 0);
 
     // Due soon banner
-    if (dueSoon > 0) {
+    if (dueSoon > 0 && !bannerDismissed()) {
         const overdue = dueTodayOrPast > 0;
         $("banner").classList.toggle("overdue", overdue);
         $("bannerText").textContent = overdue
             ? `⚠  ${dueTodayOrPast} book(s) overdue — fines may apply!`
             : `⚠  ${dueSoon} book(s) due within 2 days!`;
         $("banner").hidden = false;
-        $("bannerClose").onclick = () => { $("banner").hidden = true; };
+        $("bannerClose").onclick = () => { $("banner").hidden = true; dismissBanner(); };
     }
 
     // Library Catalog content
@@ -901,6 +868,24 @@ async function renderDashboard() {
     renderRecommended();
     renderBorrowedList();
 }
+
+/* ===== Due-soon banner: once dismissed with the X it stays hidden (other pages, refresh) until the next login ===== */
+const BANNER_KEY = "due_banner_dismissed";
+function bannerDismissed() {
+    try { return sessionStorage.getItem(BANNER_KEY) === loggedInEmail; } catch (_) { return false; }
+}
+function dismissBanner() {
+    try { sessionStorage.setItem(BANNER_KEY, loggedInEmail); } catch (_) { }
+}
+// Arriving straight from the login page is a fresh login: show the banner again
+(function resetBannerOnLogin() {
+    try {
+        const nav = performance.getEntriesByType("navigation")[0];
+        const viaLink = !nav || nav.type === "navigate"; // not a refresh or Back/Forward
+        const from = document.referrer ? new URL(document.referrer).pathname.split("/").pop() : "";
+        if (viaLink && from === LOGIN_PAGE) sessionStorage.removeItem(BANNER_KEY);
+    } catch (_) { }
+})();
 
 /* ===== Start ===== */
 buildHeaderNav();
