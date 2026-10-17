@@ -5,6 +5,9 @@ const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
+const BORROWINGS_PAGE = "library_barrowings.html";
+const PAYMENTS_PAGE = "library_payment.html";
+const ACCOUNT_PAGE = "account_setting.html";
 
 /* ===== Helpers ===== */
 const $ = (id) => document.getElementById(id);
@@ -21,6 +24,11 @@ async function post(path, body) {
 
 /* ===== Backend calls ===== */
 const api = {
+    // -> { name, profile_picture }
+    async getUserInfo(email) {
+        if (!DEMO_MODE) return post("/student/info", { email });
+        return { name: "Juan Dela Cruz", profile_picture: null };
+    },
     // -> { fines: [...], accruing: [...], payments: [...] }
     async getOverview(email) {
         if (!DEMO_MODE) return post("/student/fines/overview", { email });
@@ -75,7 +83,9 @@ function askConfirm(title, text, yesLabel = "Confirm") {
 document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("confirmOverlay").hidden) $("confirmNo").click();
+    else if (!$("aboutOverlay").hidden) closeAbout();
     else if (!$("payOverlay").hidden && !$("payForm").hidden) closePay();
+    else if (anyHeaderMenuOpen()) closeHeaderMenus();
 });
 
 /* ===== Session ===== */
@@ -91,9 +101,118 @@ function fadeOutThen(cb) {
     $("app").classList.add("hidden");
     setTimeout(cb, 400);
 }
-$("backBtn").addEventListener("click", () => fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; }));
-$("exitBtn").addEventListener("click", () => window.close()); // Only works if the tab was opened by a script
-window.addEventListener("pageshow", (e) => { if (e.persisted) $("app").classList.remove("hidden"); });
+
+/* ===== Page navigation (header) ===== */
+let isLaunching = false;
+function goTo(page) {
+    if (isLaunching) return;
+    isLaunching = true;
+    fadeOutThen(() => { window.location.href = page; });
+}
+function wirePageLink(node, page) {
+    node.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+        e.preventDefault();
+        goTo(page);
+    });
+}
+// Coming back with the browser's Back button: reset the fade and the launch guard
+window.addEventListener("pageshow", (e) => {
+    if (e.persisted) { isLaunching = false; $("app").classList.remove("hidden"); }
+});
+
+/* ===== Header: navigation, profile, menus, about, sign out ===== */
+function buildHeaderNav() {
+    const host = $("headerNav");
+    [
+        ["My Borrowing", BORROWINGS_PAGE],
+        ["Fines & Payment", PAYMENTS_PAGE],
+    ].forEach(([label, page]) => {
+        const link = document.createElement("a");
+        link.className = "nav-link";
+        link.href = page;
+        link.textContent = label;
+        wirePageLink(link, page);
+        host.appendChild(link);
+    });
+
+    const about = document.createElement("button");
+    about.type = "button";
+    about.className = "nav-link";
+    about.textContent = "About";
+    about.addEventListener("click", openAbout);
+    host.appendChild(about);
+}
+wirePageLink($("brandLink"), DASHBOARD_PAGE);
+wirePageLink($("backBtn"), DASHBOARD_PAGE);
+wirePageLink($("accountSettingsBtn"), ACCOUNT_PAGE);
+buildHeaderNav();
+
+$("signoutBtn").addEventListener("click", async () => {
+    if (!DEMO_MODE) { try { await post("/logout", {}); } catch (_) { } } // end the server session
+    fadeOutThen(() => {
+        try { sessionStorage.removeItem("session_user"); } catch (_) { }
+        window.location.href = LOGIN_PAGE;
+    });
+});
+
+function renderProfileBubble(info) {
+    $("profileAvatar").replaceChildren(buildAvatar(info));
+    $("pdAvatar").replaceChildren(buildAvatar(info));
+    $("pdName").textContent = info.name || "Student";
+}
+function buildAvatar(info) {
+    if (info.profile_picture) {
+        const avatar = document.createElement("img");
+        avatar.className = "avatar";
+        avatar.alt = "";
+        avatar.src = info.profile_picture;
+        avatar.onerror = () => avatar.replaceWith(makeInitialsAvatar(info.name));
+        return avatar;
+    }
+    return makeInitialsAvatar(info.name);
+}
+function makeInitialsAvatar(name) {
+    const node = document.createElement("div");
+    node.className = "avatar initials";
+    node.textContent = (name || "User").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "U";
+    return node;
+}
+async function loadProfile() {
+    let info = { name: "Student", profile_picture: null };
+    try { info = (await api.getUserInfo(loggedInEmail)) || info; } catch (_) { }
+    renderProfileBubble(info);
+}
+
+const headerMenus = [
+    { btn: $("profileBtn"), panel: $("profileDropdown") },
+    { btn: $("menuBtn"), panel: $("headerNav") },
+];
+function setMenuOpen(menu, open) {
+    menu.panel.classList.toggle("open", open);
+    menu.btn.setAttribute("aria-expanded", String(open));
+}
+function anyHeaderMenuOpen() { return headerMenus.some((m) => m.panel.classList.contains("open")); }
+function closeHeaderMenus() { headerMenus.forEach((m) => setMenuOpen(m, false)); }
+headerMenus.forEach((menu) => {
+    menu.btn.addEventListener("click", () => {
+        const willOpen = !menu.panel.classList.contains("open");
+        headerMenus.forEach((m) => setMenuOpen(m, m === menu && willOpen));
+    });
+});
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-menu, #headerNav, #menuBtn")) closeHeaderMenus();
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", closeHeaderMenus);
+
+function openAbout() {
+    closeHeaderMenus();
+    $("aboutOverlay").hidden = false;
+    $("aboutClose").focus();
+}
+function closeAbout() { $("aboutOverlay").hidden = true; }
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutOverlay").addEventListener("click", (e) => { if (e.target === $("aboutOverlay")) closeAbout(); });
 
 /* ===== Formatting ===== */
 const peso = (n) => `₱${Number(n).toLocaleString("en-US")}`;
@@ -362,6 +481,7 @@ async function load() {
 }
 
 /* ===== Start ===== */
+loadProfile();
 load()
     .catch((e) => messagebox.showerror("Error", `An error occurred: ${e}`))
     .then(() => { $("app").classList.remove("hidden"); });

@@ -1,0 +1,501 @@
+book_code,matched_by,source_file
+BK-AST-1025,title,025 Cosmos.jpg
+BK-AST-1026,title,026 Pale Blue Dot.jpg
+BK-AST-1027,title,027 The Demon-Haunted World.jpg
+BK-AST-1028,title,028 The Dragons of Eden.jpg
+BK-AST-1029,title,029 Broca_s Brain.jpg
+BK-AST-1040,title,040 Astrophysics for People in a Hurry.jpg
+BK-AST-1041,title,041 Death by Black Hole.jpg
+BK-AST-1042,title,042 The Pluto Files.jpg
+BK-AST-1043,title,043 Origins Fourteen Billion Years of Cosmic Evolution.jpg
+BK-AST-1044,title,044 Space Chronicles.jpg
+BK-BIO-1060,title,060 Lehninger Principles of Biochemistry.jpg
+BK-BIO-1061,title,061 Cox Principles of Biochemistry.jpg
+BK-BIO-1062,title,062 Absolute Ultimate Guide to Lehninger Principles.jpg
+BK-BIO-1063,title,063 Principles of Biochemistry Study Guide.jpg
+BK-BIO-1064,title,064 Lehninger Principles of Biochemistry 7th Edition.jpg
+BK-BIO-1065,title,065 Molecular Biology of the Cell.jpg
+BK-BIO-1066,title,066 Essential Cell Biology.jpg
+BK-BIO-1067,title,067 Molecular Biology of the Cell The Problems Book.jpg
+BK-BIO-1068,title,068 Molecular Biology of the Cell 6th Edition.jpg
+BK-BIO-1069,title,069 Essential Cell Biology 4th Edition.jpg
+BK-BIO-1070,title,070 Biology.jpg
+BK-BIO-1071,title,071 Essential Biology.jpg
+BK-BIO-1072,title,072 Biology Concepts and Connections.jpg
+BK-BIO-1073,title,073 Practicing Biology.jpg
+BK-BIO-1074,title,074 Campbell Biology.jpg
+BK-BIO-1075,title,075 The Selfish Gene.jpg
+BK-BIO-1076,title,076 The Blind Watchmaker.jpg
+BK-BIO-1077,title,077 The Extended Phenotype.jpg
+BK-BIO-1078,title,078 The Greatest Show on Earth.jpg
+BK-BIO-1079,title,079 The God Delusion.jpg
+BK-BIO-1080,title,080 Sociobiology The New Synthesis.jpg
+BK-BIO-1081,title,081 The Diversity of Life.jpg
+BK-BIO-1082,title,082 On Human Nature.jpg
+BK-BIO-1083,title,083 The Ants.jpg
+BK-BIO-1084,title,084 Consilience The Unity of Knowledge.jpg
+BK-BIO-1365,number,367.jpg
+BK-BIO-1366,number,368.jpg
+BK-BIO-1367,number,369
+BK-BIO-1368,number,370.jpg
+BK-BIO-1369,number,371.jpg
+BK-BIO-1450,number,452.png
+BK-BIO-1451,number,453.png
+BK-BIO-1452,number,454.png
+BK-BIO-1453,number,455.png
+BK-BIO-1454,number,456.png
+BK-BIO-1455,number,457.png
+BK-BIO-1456,number,458.png
+BK-BIO-1457,number,459.png
+BK-BIO-1458,number,460.png
+BK-BIO-1459,number,461.png
+BK-BIO-1460,number,462.png
+BK-BIO-1461,number,463.png
+BK-BIO-1462,number,464.png
+BK-BIO-1463,number,465.png
+BK-BIO-1464,number,466.png
+BK-BIO-1465,number,467.png
+BK-BIO-1466,number,468.png
+BK-BIO-1469,number,471.png
+BK-BUS-1309,number,311.jpg
+BK-CHE-1045,title,045 Chemistry.jpg
+BK-CHE-1046,title,046 General Chemistry.jpg
+BK-CHE-1047,title,047 Physical Chemistry for the Chemical and Biological Sciences.jpg
+BK-CHE-1048,title,048 Essential Chemistry.jpg
+BK-CHE-1049,title,049 Chemistry AP Edition.jpg
+BK-CHE-1050,title,050 General Chemistry.jpg
+BK-CHE-1051,title,051 The Nature of the Chemical Bond.jpg
+BK-CHE-1052,title,052 Vitamin C and the Common Cold.jpg
+BK-CHE-1053,title,053 How to Live Longer and Feel Better.jpg
+BK-CHE-1054,title,054 No More War!.jpg
+BK-CHE-1055,title,055 Atkins_ Physical Chemistry.jpg
+BK-CHE-1056,title,056 Inorganic Chemistry.jpg
+BK-CHE-1057,title,057 Elements of Physical Chemistry.jpg
+BK-CHE-1058,title,058 Physical Chemistry for the Life Sciences.jpg
+BK-CHE-1059,title,059 Chemical Principles.jpg
+BK-COM-1095,title,095 Introduction to Algorithms.jpg
+BK-COM-1096,title,096 Algorithms Unlocked.jpg
+BK-COM-1097,title,"097 Introduction to Algorithms, 2nd Edition.jpg"
+BK-COM-1098,title,"098 Introduction to Algorithms, 3rd Edition.jpg"
+BK-COM-1099,title,"099 Introduction to Algorithms, 4th Edition.jpg"
+BK-COM-1100,number,102.jpg
+BK-COM-1101,number,103.jpg
+BK-COM-1102,number,104.jpg
+BK-COM-1103,number,105.jpg
+BK-COM-1104,number,106.jpg
+BK-COM-1105,number,107.jpg
+BK-COM-1106,number,108.jpg
+BK-COM-1107,number,109.jpg
+BK-COM-1108,number,110.jpg
+BK-COM-1109,number,111.jpg
+BK-COM-1110,number,112.jpg
+BK-COM-1111,number,113.jpg
+BK-COM-1112,number,114.jpg
+BK-COM-1113,number,115.jpg
+BK-COM-1114,number,116.jpg
+BK-COM-1115,number,117.png
+BK-COM-1116,number,118.jpg
+BK-COM-1117,number,119.jpg
+BK-COM-1118,number,120.jpg
+BK-COM-1119,number,121.jpg
+BK-COM-1120,number,122.jpg
+BK-COM-1121,number,123.jpg
+BK-COM-1122,number,124.jpg
+BK-COM-1123,number,125.jpg
+BK-COM-1124,number,126.jpg
+BK-COM-1325,number,327.jpe
+BK-COM-1326,number,328.jpe
+BK-COM-1327,number,329.jpe
+BK-COM-1328,number,330.jpe
+BK-COM-1329,number,331.jpe
+BK-COM-1330,number,332.jpg
+BK-COM-1331,number,333.jpg
+BK-COM-1332,number,334.jpg
+BK-COM-1333,number,335.jpe
+BK-COM-1334,number,336.jpg
+BK-COM-1335,number,337.jpg
+BK-COM-1336,number,338.jpg
+BK-COM-1337,number,339.jpg
+BK-COM-1338,number,340.jpg
+BK-COM-1339,number,341.jpg
+BK-COM-1340,number,342.jpg
+BK-COM-1341,number,343.jpg
+BK-COM-1342,number,344.jpg
+BK-COM-1343,number,345.jpg
+BK-COM-1344,number,346.jpg
+BK-COM-1345,number,347.jpg
+BK-COM-1346,number,348.jpg
+BK-COM-1347,number,349.jpe
+BK-COM-1348,number,350.jpg
+BK-COM-1349,number,351.jpg
+BK-COM-1350,number,352.jpe
+BK-COM-1351,number,353.jpe
+BK-COM-1352,number,354.jpe
+BK-COM-1353,number,355.jpeg
+BK-COM-1354,number,356.avif
+BK-COM-1355,number,357.jpg
+BK-COM-1356,number,358.jpg
+BK-COM-1357,number,359.jpg
+BK-COM-1358,number,360.jpg
+BK-COM-1359,number,361.jpg
+BK-ECO-1125,number,127.jpg
+BK-ECO-1126,number,128.jpg
+BK-ECO-1127,number,129.jpg
+BK-ECO-1128,number,130.jpg
+BK-ECO-1129,number,131.jpg
+BK-ECO-1130,number,132.jpg
+BK-ECO-1131,number,133.jpg
+BK-ECO-1132,number,134.jpg
+BK-ECO-1133,number,135.jpg
+BK-ECO-1134,number,136.jpg
+BK-ECO-1135,number,137.jpg
+BK-ECO-1136,number,138.jpg
+BK-ECO-1137,number,139.jpg
+BK-ECO-1138,number,140.jpg
+BK-ECO-1139,number,141.jpg
+BK-ECO-1140,number,142.jpg
+BK-ECO-1141,number,143.png
+BK-ECO-1142,number,144.jpg
+BK-ECO-1143,number,145.jpg
+BK-ECO-1144,number,146.jpg
+BK-ECO-1145,number,147.jpg
+BK-ECO-1240,name,Karl Marx Das Kapital Economics 1867.jpg
+BK-ECO-1243,name,Karl Marx The Grundrisse Economics 1939.jpg
+BK-ECO-1244,name,"Karl Marx Value, Price and Profit Economics 1865.jpg"
+BK-ECO-1277,name,John Stuart Mill Principles of Political Economy Economics 1848.jpg
+BK-ECO-1284,name,Max Weber General Economic History Economics 1923.jpg
+BK-ECO-1300,number,302.jpg
+BK-ECO-1301,number,303.jpg
+BK-ECO-1302,number,304.jpg
+BK-ECO-1303,number,305.jpg
+BK-ECO-1304,number,306.jpe
+BK-ECO-1380,number,382.png
+BK-ECO-1381,number,383.jpe
+BK-ECO-1382,number,384.jpg
+BK-ECO-1383,number,385.jpg
+BK-ECO-1384,number,386.jpg
+BK-ECO-1385,number,387.jpg
+BK-ECO-1386,number,388.jpg
+BK-ECO-1387,number,389.jpg
+BK-ECO-1388,number,390.jpg
+BK-ECO-1389,number,391.jpg
+BK-ECO-1390,number,392.jpe
+BK-ECO-1391,number,393.jpg
+BK-ECO-1392,number,394.jpe
+BK-ECO-1394,number,396.jpg
+BK-ECO-1395,number,397.jpe
+BK-ECO-1396,number,398.jpe
+BK-ECO-1397,number,399.jpe
+BK-ECO-1398,number,400.png
+BK-ECO-1399,number,401.png
+BK-ECO-1400,number,402.png
+BK-ECO-1401,number,403.png
+BK-ECO-1402,number,404.png
+BK-ECO-1403,number,405.png
+BK-ECO-1404,number,406.png
+BK-ECO-1405,number,407.png
+BK-ECO-1406,number,408.png
+BK-ECO-1407,number,409.png
+BK-ECO-1408,number,410.png
+BK-ECO-1409,number,411.png
+BK-ECO-1410,number,412.png
+BK-ECO-1411,number,413.png
+BK-ECO-1412,number,414.png
+BK-ECO-1413,number,415.png
+BK-ECO-1414,number,416.png
+BK-ECO-1415,number,417.png
+BK-ECO-1416,number,418.png
+BK-ECO-1417,number,419.png
+BK-ECO-1418,number,420.png
+BK-ECO-1419,number,421.png
+BK-ECO-1420,number,422.png
+BK-ECO-1421,number,423.png
+BK-ECO-1422,number,424.png
+BK-ECO-1423,number,425.png
+BK-ECO-1424,number,426.png
+BK-ECO-1425,number,427.png
+BK-ECO-1426,number,428.png
+BK-ECO-1427,number,429.png
+BK-ECO-1428,number,430.png
+BK-ECO-1429,number,431.png
+BK-ECO-1430,number,432.png
+BK-ECO-1431,number,433.png
+BK-ECO-1432,number,434.png
+BK-ECO-1433,number,435.png
+BK-ECO-1434,number,436.png
+BK-ECO-1435,number,437.png
+BK-ECO-1436,number,438.png
+BK-ECO-1437,number,439.png
+BK-ECO-1438,number,440.png
+BK-ECO-1439,number,441.png
+BK-ECO-1440,number,442.png
+BK-ECO-1441,number,443.png
+BK-ECO-1442,number,444.png
+BK-ECO-1443,number,445.png
+BK-ECO-1444,number,446.png
+BK-ECO-1445,number,447.png
+BK-ECO-1447,number,449.png
+BK-ECO-1448,number,450.png
+BK-ECO-1467,number,469.png
+BK-FIN-1320,number,322.jpg
+BK-FIN-1321,number,323.jpg
+BK-HIS-1085,title,"085 Guns, Germs, and Steel.jpg"
+BK-HIS-1086,title,086 Collapse How Societies Choose to Fail.jpg
+BK-HIS-1087,title,087 The Third Chimpanzee.jpg
+BK-HIS-1088,title,088 The World Until Yesterday.jpg
+BK-HIS-1089,title,089 Upheaval Turning Points for Nations.jpg
+BK-HIS-1090,title,090 Sapiens A Brief History of Humankind.jpg
+BK-HIS-1091,title,091 Homo Deus A Brief History of Tomorrow.jpg
+BK-HIS-1092,title,092 21 Lessons for the 21st Century.jpg
+BK-HIS-1093,title,093 The Ultimate Experience.jpg
+BK-HIS-1094,title,094 Unstoppable Us.jpg
+BK-HIS-1168,number,170.jpg
+BK-HIS-1190,number,192.jpg
+BK-HIS-1191,number,193.jpg
+BK-HIS-1192,number,194.jpg
+BK-HIS-1193,number,195.jpg
+BK-HIS-1194,number,196.jpg
+BK-HIS-1195,number,197.jpg
+BK-HIS-1196,number,198.jpg
+BK-HIS-1197,number,199.jpg
+BK-HIS-1198,name,Eric Hobsbawm The Age of Extremes.jpg
+BK-HIS-1199,name,Eric Hobsbawm Industry and Empire History 1968.jpg
+BK-HIS-1200,name,Niall Ferguson The Ascent of Money.jpg
+BK-HIS-1201,name,Niall Ferguson The War of the World History 2006.jpg
+BK-HIS-1202,name,Niall Ferguson Empire How Britain Made the Modern World History 2003.jpg
+BK-HIS-1203,name,Niall Ferguson Civilization The West and the Rest History 2011.jpg
+BK-HIS-1204,name,Niall Ferguson The Square and the Tower History 2017.jpg
+BK-HIS-1205,name,Edward Said Orientalism History 1978.jpg
+BK-HIS-1206,name,Edward Said Culture and Imperialism History 1993.jpg
+BK-HIS-1207,name,Edward Said The Question of Palestine History 1979.jpg
+BK-HIS-1208,name,Edward Said Covering Islam History 1981.jpg
+BK-HIS-1209,name,Edward Said Out of Place History 1999.jpg
+BK-HIS-1264,name,David Hume The History of England History 1754.jpg
+BK-HIS-1295,name,Thomas Kuhn The Structure of Scientific Revolutions History 1962.jpg
+BK-HIS-1296,name,Thomas Kuhn The Copernican Revolution History 1957.jpg
+BK-HIS-1298,number,300.jpg
+BK-HIS-1317,number,319.jpg
+BK-HIS-1470,number,472.png
+BK-HIS-1471,number,473.png
+BK-HIS-1472,number,474.png
+BK-HIS-1473,number,475.png
+BK-HIS-1474,number,476.png
+BK-HIS-1475,number,477.png
+BK-HIS-1476,number,478.png
+BK-HIS-1477,number,479.png
+BK-HIS-1478,number,480.png
+BK-HIS-1479,number,481.png
+BK-HIS-1480,number,482.png
+BK-HIS-1481,number,483.png
+BK-HIS-1482,number,484.png
+BK-HIS-1483,number,485.png
+BK-HIS-1484,number,486.png
+BK-HIS-1485,number,487.png
+BK-HIS-1486,number,488.png
+BK-HIS-1487,number,489.png
+BK-HIS-1488,number,490.png
+BK-HIS-1489,number,491.png
+BK-HIS-1490,number,492.png
+BK-HIS-1491,number,493.png
+BK-HIS-1492,number,494.png
+BK-HIS-1493,number,495.png
+BK-HIS-1494,number,496.png
+BK-HIS-1495,number,497.png
+BK-HIS-1496,number,498.png
+BK-HIS-1497,number,499.png
+BK-HIS-1498,number,500.png
+BK-HIS-1499,number,501.png
+BK-LIN-1210,name,Noam Chomsky Syntactic Structures Linguistics 1957.jpg
+BK-LIN-1211,name,Noam Chomsky Aspects of the Theory of Syntax Linguistics 1965.jpg
+BK-LIN-1214,name,Noam Chomsky Language and Mind Linguistics 1968.jpg
+BK-MAT-1000,title,000 Calculus.jpg
+BK-MAT-1001,title,001 Calculus Early Transcendentals.jpg
+BK-MAT-1002,title,002 Multivariable Calculus.jpg
+BK-MAT-1003,title,003 Single Variable Calculus.jpg
+BK-MAT-1004,title,004 Essential Calculus.jpg
+BK-MAT-1005,title,005 Introduction to Linear Algebra.jpg
+BK-MAT-1006,title,006 Linear Algebra and Its Applications.jpg
+BK-MAT-1007,title,007 Differential Equations and Linear Algebra.jpg
+BK-MAT-1008,title,008 Computational Science and Engineering.jpg
+BK-MAT-1009,title,009 Calculus.jpg
+BK-MAT-1217,name,Bertrand Russell Principia Mathematica Mathematics 1910.jpg
+BK-PHI-1146,number,148.jpg
+BK-PHI-1147,number,149.jpg
+BK-PHI-1148,number,150.jpg
+BK-PHI-1149,number,151.jpg
+BK-PHI-1169,number,171.jpg
+BK-PHI-1215,name,Bertrand Russell A History of Western Philosophy Philosophy 1945.jpg
+BK-PHI-1216,name,Bertrand Russell The Problems of Philosophy Philosophy 1912.jpg
+BK-PHI-1218,name,Bertrand Russell Why I Am Not a Christian Philosophy 1927.jpg
+BK-PHI-1219,name,Bertrand Russell The Conquest of Happiness Philosophy 1930.jpg
+BK-PHI-1220,name,Plato The Republic Philosophy 375.jpg
+BK-PHI-1221,name,Plato The Symposium Philosophy 385.jpg
+BK-PHI-1222,name,Plato Apology Philosophy 399.jpg
+BK-PHI-1223,name,Plato Phaedo Philosophy 360.jpg
+BK-PHI-1224,name,Plato Crito Philosophy 360.jpg
+BK-PHI-1225,name,Aristotle Nicomachean Ethics Philosophy 340.jpg
+BK-PHI-1226,name,Aristotle Politics Philosophy 350.jpg
+BK-PHI-1227,name,Aristotle Metaphysics Philosophy 330.jpg
+BK-PHI-1228,name,Aristotle Poetics Philosophy 335.jpg
+BK-PHI-1229,name,Aristotle Rhetoric Philosophy 322.jpg
+BK-PHI-1230,name,Friedrich Nietzsche Thus Spoke Zarathustra Philosophy 1883.jpg
+BK-PHI-1231,name,Friedrich Nietzsche Beyond Good and Evil Philosophy 1886.jpg
+BK-PHI-1232,name,Friedrich Nietzsche The Genealogy of Morals Philosophy 1887.jpg
+BK-PHI-1233,name,Friedrich Nietzsche The Twilight of the Idols Philosophy 1889.jpg
+BK-PHI-1234,name,Friedrich Nietzsche The Birth of Tragedy Philosophy 1872.jpg
+BK-PHI-1235,name,Immanuel Kant Critique of Pure Reason Philosophy 1781.jpg
+BK-PHI-1236,name,Immanuel Kant Critique of Practical Reason Philosophy 1788.jpg
+BK-PHI-1237,name,Immanuel Kant Critique of Judgment Philosophy 1790.jpg
+BK-PHI-1238,name,Immanuel Kant Groundwork of the Metaphysics of Morals Philosophy 1785.jpg
+BK-PHI-1239,name,Immanuel Kant Prolegomena to Any Future Metaphysics Philosophy 1783.jpg
+BK-PHI-1242,name,Karl Marx The German Ideology Philosophy 1932.jpg
+BK-PHI-1245,name,John Locke An Essay Concerning Human Understanding Philosophy 1689.jpg
+BK-PHI-1247,name,John Locke A Letter Concerning Toleration Philosophy 1689.jpg
+BK-PHI-1248,name,John Locke Some Thoughts Concerning Education Philosophy 1693.jpg
+BK-PHI-1249,name,John Locke The Conduct of the Understanding Philosophy 1706.jpg
+BK-PHI-1251,name,Thomas Hobbes De Cive Philosophy 1642.jpg
+BK-PHI-1252,name,Thomas Hobbes De Corpore Philosophy 1655.jpg
+BK-PHI-1253,name,Thomas Hobbes De Homine Philosophy 1658.jpg
+BK-PHI-1254,name,Thomas Hobbes The Elements of Law Philosophy 1640.jpg
+BK-PHI-1255,name,Rene Descartes Discourse on the Method Philosophy 1637.jpg
+BK-PHI-1256,name,Rene Descartes Meditations on First Philosophy Philosophy 1641.jpg
+BK-PHI-1257,name,Rene Descartes Principles of Philosophy Philosophy 1644.jpg
+BK-PHI-1258,name,Rene Descartes Passions of the Soul Philosophy 1649.jpg
+BK-PHI-1259,name,Rene Descartes Rules for the Direction of the Mind Philosophy 1684.jpg
+BK-PHI-1260,name,David Hume A Treatise of Human Nature Philosophy 1739.jpg
+BK-PHI-1261,name,David Hume An Enquiry Concerning Human Understanding Philosophy 1748.jpg
+BK-PHI-1262,name,David Hume An Enquiry Concerning the Principles of Morals Philosophy 1751.jpg
+BK-PHI-1263,name,David Hume Dialogues Concerning Natural Religion Philosophy 1779.jpg
+BK-PHI-1265,name,Baruch Spinoza Ethics Philosophy 1677.jpg
+BK-PHI-1266,name,Baruch Spinoza Theologico-Political Treatise Philosophy 1670.jpg
+BK-PHI-1267,name,Baruch Spinoza Political Treatise Philosophy 1677.jpg
+BK-PHI-1268,name,Baruch Spinoza On the Improvement of the Understanding Philosophy 1677.jpg
+BK-PHI-1269,name,"Baruch Spinoza Short Treatise on God, Man, and Well-Being Philosophy 1862.jpg"
+BK-PHI-1271,name,"Jean-Jacques Rousseau Emile, or On Education Philosophy 1762.jpg"
+BK-PHI-1272,name,Jean-Jacques Rousseau Discourse on Inequality Philosophy 1755.jpg
+BK-PHI-1273,name,Jean-Jacques Rousseau Confessions Philosophy 1782.jpg
+BK-PHI-1274,name,Jean-Jacques Rousseau Reveries of a Solitary Walker Philosophy 1782.jpg
+BK-PHI-1276,name,John Stuart Mill Utilitarianism Philosophy 1861.jpg
+BK-PHI-1279,name,John Stuart Mill A System of Logic Philosophy 1843.jpg
+BK-PHI-1290,name,Karl Popper The Logic of Scientific Discovery Philosophy 1934.jpg
+BK-PHI-1291,name,Karl Popper The Open Society and Its Enemies Philosophy 1945.jpg
+BK-PHI-1292,name,Karl Popper The Poverty of Historicism Philosophy 1957.jpg
+BK-PHI-1293,name,Karl Popper Conjectures and Refutations Philosophy 1963.jpg
+BK-PHI-1294,name,Karl Popper Objective Knowledge Philosophy 1972.jpg
+BK-PHI-1297,name,Thomas Kuhn The Essential Tension Philosophy 1977.jpg
+BK-PHI-1299,number,301.jpe
+BK-PHI-1322,number,324.jpg
+BK-PHI-1323,number,325.jpg
+BK-PHI-1324,number,326.jpg
+BK-PHI-1372,number,374.jpe
+BK-PHI-1373,number,375.jpg
+BK-PHI-1374,number,376.jpe
+BK-PHI-1375,number,377.jpg
+BK-PHI-1376,number,378.jpg
+BK-PHI-1377,number,379.jpg
+BK-PHI-1378,number,380.jpg
+BK-PHI-1379,number,381.jpg
+BK-PHI-1393,number,395.jpg
+BK-PHI-1446,number,448.png
+BK-PHI-1449,number,451.png
+BK-PHI-1468,number,470.png
+BK-PHY-1015,title,015 The Feynman Lectures on Physics Vol 1.jpg
+BK-PHY-1016,title,016 The Feynman Lectures on Physics Vol 2.jpg
+BK-PHY-1017,title,017 The Feynman Lectures on Physics Vol 3.jpg
+BK-PHY-1018,title,018 Six Easy Pieces.jpg
+BK-PHY-1019,title,019 Six Not-So-Easy Pieces.jpg
+BK-PHY-1020,title,020 A Brief History of Time.jpg
+BK-PHY-1021,title,021 The Universe in a Nutshell.jpg
+BK-PHY-1022,title,022 The Grand Design.jpg
+BK-PHY-1023,title,023 Brief Answers to the Big Questions.jpg
+BK-PHY-1024,title,024 Black Holes and Baby Universes.jpg
+BK-PHY-1030,title,030 Hyperspace.jpg
+BK-PHY-1031,title,031 Physics of the Impossible.jpg
+BK-PHY-1032,title,032 Physics of the Future.jpg
+BK-PHY-1033,title,033 The Future of the Mind.jpg
+BK-PHY-1034,title,034 Parallel Worlds.jpg
+BK-PHY-1035,title,035 The Elegant Universe.jpg
+BK-PHY-1036,title,036 The Fabric of the Cosmos.jpg
+BK-PHY-1037,title,037 The Hidden Reality.jpg
+BK-PHY-1038,title,038 Until the End of Time.jpg
+BK-PHY-1039,title,039 Icarus at the Edge of Time.jpg
+BK-PHY-1360,number,362.jpg
+BK-PHY-1361,number,363.jpg
+BK-PHY-1362,number,364.jpg
+BK-PHY-1363,number,365.jpg
+BK-PHY-1364,number,366.jpg
+BK-POL-1212,name,Noam Chomsky Manufacturing Consent Political Science 1988.jpg
+BK-POL-1213,name,Noam Chomsky Understanding Power Political Science 2002.jpg
+BK-POL-1241,name,Karl Marx The Communist Manifesto Political Science 1848.jpg
+BK-POL-1246,name,John Locke Two Treatises of Government Political Science 1689.jpg
+BK-POL-1250,name,Thomas Hobbes Leviathan Political Science 1651.jpg
+BK-POL-1270,name,Jean-Jacques Rousseau The Social Contract Political Science 1762.jpg
+BK-POL-1275,name,John Stuart Mill On Liberty Political Science 1859.jpg
+BK-POL-1278,name,John Stuart Mill The Subjection of Women Political Science 1869.jpg
+BK-PSY-1150,number,152.jpg
+BK-PSY-1151,number,153.jpg
+BK-PSY-1152,number,154.jpg
+BK-PSY-1153,number,155.jpg
+BK-PSY-1154,number,156.jpg
+BK-PSY-1155,number,157.jpg
+BK-PSY-1156,number,158.jpg
+BK-PSY-1157,number,159.jpg
+BK-PSY-1158,number,160.jpg
+BK-PSY-1159,number,161.jpg
+BK-PSY-1160,number,162.jpg
+BK-PSY-1161,number,163.jpg
+BK-PSY-1162,number,164.jpg
+BK-PSY-1163,number,165.jpg
+BK-PSY-1164,number,166.jpg
+BK-PSY-1165,number,167.jpg
+BK-PSY-1166,number,168.jpg
+BK-PSY-1167,number,169.jpg
+BK-PSY-1170,number,172.jpg
+BK-PSY-1171,number,173.jpg
+BK-PSY-1172,number,174.jpg
+BK-PSY-1173,number,175.jpg
+BK-PSY-1174,number,176.jpg
+BK-PSY-1175,number,177.jpg
+BK-PSY-1176,number,178.jpg
+BK-PSY-1177,number,179.jpg
+BK-PSY-1178,number,180.jpg
+BK-PSY-1179,number,181.jpg
+BK-PSY-1180,number,182.jpg
+BK-PSY-1181,number,183.jpg
+BK-PSY-1182,number,184.jpg
+BK-PSY-1183,number,185.jpg
+BK-PSY-1184,number,186.jpg
+BK-PSY-1185,number,187.jpg
+BK-PSY-1186,number,188.jpg
+BK-PSY-1187,number,189.jpg
+BK-PSY-1188,number,190.jpg
+BK-PSY-1189,number,191.jpg
+BK-PSY-1305,number,307.jpg
+BK-PSY-1306,number,308.jpe
+BK-PSY-1307,number,309.jpg
+BK-PSY-1308,number,310.jpg
+BK-PSY-1311,number,313.jpg
+BK-PSY-1314,number,316.jpg
+BK-PSY-1370,number,372.jpg
+BK-PSY-1371,number,373.jpg
+BK-SCI-1315,number,317.jpg
+BK-SCI-1316,number,318.jpg
+BK-SOC-1280,name,Max Weber The Protestant Ethic and the Spirit of Capitalism Sociology 1905.jpg
+BK-SOC-1281,name,Max Weber Economy and Society Sociology 1922.jpg
+BK-SOC-1282,name,Max Weber Sociology of Religion Sociology 1920.jpg
+BK-SOC-1283,name,Max Weber The Methodology of the Social Sciences Sociology 1949.jpg
+BK-SOC-1285,name,Emile Durkheim Suicide Sociology 1897.jpg
+BK-SOC-1286,name,Emile Durkheim The Division of Labour in Society Sociology 1893.jpg
+BK-SOC-1287,name,Emile Durkheim The Rules of Sociological Method Sociology 1895.jpg
+BK-SOC-1288,name,Emile Durkheim The Elementary Forms of the Religious Life Sociology 1912.jpg
+BK-SOC-1289,name,Emile Durkheim Education and Sociology Sociology 1922.jpg
+BK-SOC-1310,number,312.jpg
+BK-SOC-1312,number,314.jpg
+BK-SOC-1313,number,315.jpg
+BK-STA-1010,title,010 A First Course in Probability.jpg
+BK-STA-1011,title,011 Introduction to Probability Models.jpg
+BK-STA-1012,title,12 Introductory Statistics.jpg
+BK-STA-1013,title,13 A Second Course in Probability.jpg
+BK-STA-1014,title,014 Simulation.jpg
+BK-TRA-1318,number,320.jpg
+BK-TRA-1319,number,321.jpg

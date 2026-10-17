@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS books (
     publication_year TEXT NOT NULL DEFAULT '',
     total_copies     INTEGER NOT NULL DEFAULT 1 CHECK (total_copies >= 0),
     available_copies INTEGER NOT NULL DEFAULT 1 CHECK (available_copies >= 0),
+    cover_image      TEXT,  -- file name in web/covers/ (empty = show the placeholder)
     CHECK (available_copies <= total_copies)
 );
 CREATE INDEX IF NOT EXISTS idx_books_category ON books (category);

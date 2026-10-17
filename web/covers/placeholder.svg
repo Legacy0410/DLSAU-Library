@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" role="img" aria-label="No cover available">
+  <rect width="240" height="360" fill="#e9edf2"/>
+  <rect x="14" y="14" width="212" height="332" rx="6" fill="none" stroke="#c3ccd8" stroke-width="2"/>
+  <g fill="none" stroke="#8a97a8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 150c-14-12-34-16-52-12v90c18-4 38 0 52 12 14-12 34-16 52-12v-90c-18-4-38 0-52 12z"/>
+    <path d="M120 150v90"/>
+  </g>
+  <text x="120" y="282" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#8a97a8">No cover available</text>
+</svg>

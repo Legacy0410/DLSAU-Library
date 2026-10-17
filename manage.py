@@ -2,6 +2,7 @@
 
   python manage.py init                              create the empty database
   python manage.py import-books data/booksdatabase.xlsx
+  python manage.py link-covers                       link web/covers/ images to the books
   python manage.py add-user student@school.edu --name "Juan Dela Cruz"
   python manage.py add-user student@school.edu --name "Juan" --password 1234   (no hidden prompt)
   python manage.py add-user librarian@school.edu --role admin
@@ -16,7 +17,9 @@ import sys
 import openpyxl
 from werkzeug.security import generate_password_hash
 
-from server import DB_PATH, MIN_PASSWORD, connect, init_db
+import os
+
+from server import COVERS_DIR, DB_PATH, MIN_PASSWORD, connect, init_db
 
 HEADERS = ("book_code", "author_name", "book_title", "category",
            "publication_year", "total_copies", "available_copies")
@@ -97,6 +100,28 @@ def import_books(path):
         print("  note:", note)
 
 
+def link_covers():
+    """Sets books.cover_image for every book that has <book_code>.webp in web/covers/thumb and full."""
+    db = connect()
+    linked = cleared = 0
+    db.execute("BEGIN IMMEDIATE")
+    for code, current in db.execute("SELECT book_code, cover_image FROM books").fetchall():
+        name = code + ".webp"
+        has = all(os.path.isfile(os.path.join(COVERS_DIR, size, name))
+                  for size in ("thumb", "full"))
+        wanted = name if has else None
+        if wanted != current:
+            db.execute(
+                "UPDATE books SET cover_image = ? WHERE book_code = ?", (wanted, code))
+            linked, cleared = linked + \
+                (1 if wanted else 0), cleared + (0 if wanted else 1)
+    db.execute("COMMIT")
+    total, with_cover = db.execute(
+        "SELECT COUNT(*), COUNT(NULLIF(cover_image, '')) FROM books").fetchone()
+    print(f"Covers linked: {linked}, unlinked (file missing): {cleared}. "
+          f"{with_cover} of {total} books now have a cover.")
+
+
 def add_user(email, name, role, password=None, quiet=False):
     db = connect()
     email = email.strip().lower()
@@ -116,6 +141,7 @@ def main():
     sub.add_parser("init")
     s = sub.add_parser("import-books")
     s.add_argument("file")
+    sub.add_parser("link-covers")
     s = sub.add_parser("add-user")
     s.add_argument("email")
     s.add_argument("--name", default="")
@@ -136,6 +162,8 @@ def main():
         print(f"Database ready: {DB_PATH}")
     elif a.cmd == "import-books":
         import_books(a.file)
+    elif a.cmd == "link-covers":
+        link_covers()
     elif a.cmd == "add-user":
         add_user(a.email, a.name, a.role, password=check_pw(a.password))
     elif a.cmd == "set-password":

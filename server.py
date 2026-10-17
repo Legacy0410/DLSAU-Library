@@ -23,6 +23,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("LIBRARY_DB", os.path.join(BASE_DIR, "library.db"))
 WEB_DIR = os.environ.get("WEB_DIR", os.path.join(BASE_DIR, "web"))
+# book cover images (thumb/ and full/ folders, plus placeholder.svg)
+COVERS_DIR = os.environ.get("COVERS_DIR", os.path.join(WEB_DIR, "covers"))
+COVER_CACHE_SECONDS = int(os.environ.get(
+    "COVER_CACHE_SECONDS", str(24 * 3600)))
 
 # how long a book can be borrowed
 LOAN_DAYS = int(os.environ.get("LOAN_DAYS", "7"))
@@ -63,6 +67,9 @@ def init_db(path=None):
     db = connect(path)
     with open(os.path.join(BASE_DIR, "schema.sql"), encoding="utf-8") as f:
         db.executescript(f.read())
+    # databases created before book covers existed get the new column
+    if "cover_image" not in [r[1] for r in db.execute("PRAGMA table_info(books)")]:
+        db.execute("ALTER TABLE books ADD COLUMN cover_image TEXT")
     db.close()
 
 
@@ -368,12 +375,19 @@ def forgot_update_password():
 # ----------------------------------------------------------------------------
 # Catalog + borrowing
 # ----------------------------------------------------------------------------
+def cover_url(r, size):
+    name = r["cover_image"] if "cover_image" in r.keys() else None
+    return f"/covers/{size}/{name}" if name else None
+
+
 def book_json(r):
     return {
         "book_code": r["book_code"], "author_name": r["author_name"], "book_title": r["book_title"],
         "category": r["category"], "publication_year": r["publication_year"],
         "is_borrowed": 1 if r["available_copies"] == 0 else 0,
         "total_copies": r["total_copies"], "available_copies": r["available_copies"],
+        # None when the book has no cover: the page then shows the placeholder
+        "cover_url": cover_url(r, "full"), "thumb_url": cover_url(r, "thumb"),
     }
 
 
@@ -1052,13 +1066,22 @@ def index():
     return redirect("/login.html")
 
 
+@app.get("/covers/<size>/<name>")
+def book_cover(size, name):
+    """A book cover. A missing cover answers with the placeholder, never a broken image."""
+    if size in ("thumb", "full") and re.fullmatch(r"[A-Za-z0-9._-]+\.webp", name):
+        folder = os.path.join(COVERS_DIR, size)
+        if os.path.isfile(os.path.join(folder, name)):
+            return send_from_directory(folder, name, max_age=COVER_CACHE_SECONDS)
+    return send_from_directory(COVERS_DIR, "placeholder.svg", max_age=300)
+
+
 @app.get("/<path:filename>")
 def website(filename):
     return send_from_directory(WEB_DIR, filename)
 
 
 if __name__ == "__main__":
-    if not os.path.exists(DB_PATH):
-        init_db()
+    init_db()  # safe to run every time (also adds the cover column to an older database)
     app.run(host=os.environ.get("HOST", "127.0.0.1"),
             port=int(os.environ.get("PORT", "5000")))
