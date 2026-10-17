@@ -70,7 +70,11 @@
             <div class="bgl" id="bgNext"></div>
 
             <div class="banner-inner">
-                <a id="backBtn" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <a id="backBtn" href="user_dashboard.html">← Back to Dashboard</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span aria-current="page">Fines &amp; Payment</span>
+                </nav>
                 <div class="eyebrow">FINES &amp; PAYMENTS</div>
                 <h1>Financial Overview</h1>
                 <p class="banner-sub">Return overdue books, settle your fines and keep track of your payments.</p>
@@ -89,57 +93,105 @@
             <div class="wrap">
                 <section class="hero">
                     <div class="balance" id="balanceCard">
-                        <span class="circle c1"></span>
-                        <span class="circle c2"></span>
                         <div class="btext">
                             <div class="blabel">Total Outstanding Balance</div>
-                            <div class="bamount" id="balAmount">₱0</div>
-                            <div class="bnote" id="balNote"></div>
+                            <div class="brow">
+                                <div class="bamount" id="balAmount">₱0</div>
+                                <button id="payAllBtn" type="button">Pay All</button>
+                            </div>
+                            <div class="bnote" id="balNote">You're all caught up. Nothing to pay right now.</div>
                         </div>
-                        <button id="payAllBtn" type="button">Pay All</button>
-                        <svg class="bal-art" viewBox="0 0 200 160" aria-hidden="true">
-                            <ellipse cx="96" cy="144" rx="84" ry="8" fill="rgba(0,0,0,.14)" />
-                            <path d="M150 20q30 10 24 56-14-8-20-30z" fill="#1F9D63" opacity=".7" />
-                            <path d="M138 50q-6-30 12-46 8 22-2 46z" fill="#2FB878" opacity=".55" />
-                            <rect x="30" y="104" width="124" height="26" rx="4" fill="#F6E7A8" />
-                            <rect x="30" y="118" width="124" height="4" fill="#E3CE7C" />
-                            <rect x="38" y="78" width="112" height="28" rx="4" fill="#2E9E62" />
-                            <rect x="38" y="92" width="112" height="4" fill="#1F7F4C" />
-                            <path d="M50 78l62-26q22-6 38 4v22z" fill="#46B87C" />
-                            <path d="M50 78l62-26" stroke="#7FDDAA" stroke-width="2" fill="none" />
-                            <circle cx="148" cy="116" r="22" fill="#F7B92B" />
-                            <circle cx="148" cy="116" r="16" fill="none" stroke="#FFE08A" stroke-width="2" />
-                            <text x="148" y="123" text-anchor="middle" font-size="20" font-weight="800"
-                                font-family="Segoe UI, Arial, sans-serif" fill="#fff">₱</text>
-                            <path d="M96 14l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#FFD966" />
-                            <path d="M52 42l2.5 5.5 5.5 2.5-5.5 2.5L52 58l-2.5-5.5L44 50l5.5-2.5z" fill="#BFEBD3" />
-                        </svg>
+
+                        <div class="bal-art" aria-hidden="true">
+                            <div class="bal-quote">
+                                <span>Small steps<br>to big dreams.</span>
+                                <svg viewBox="0 0 90 8" width="80" height="8">
+                                    <path d="M2 5 Q25 1 48 4 T88 3" fill="none" stroke="#1F5B3F" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <svg viewBox="0 0 340 230">
+                                <path
+                                    d="M70 60 Q95 0 185 12 Q285 22 325 85 Q345 150 300 200 Q230 232 120 222 Q40 212 28 150 Q22 95 70 60z"
+                                    fill="#F4FAF6" opacity=".75" />
+                                <ellipse cx="205" cy="200" rx="128" ry="12" fill="#C3D6C9" />
+                                <!-- plant -->
+                                <path d="M92 168 Q88 110 104 48" fill="none" stroke="#2F7A4E" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <path d="M96 150 Q60 128 62 82 Q92 100 96 150z" fill="#2F8A57" />
+                                <path d="M100 118 Q132 98 128 52 Q100 72 100 118z" fill="#4DA573" />
+                                <path d="M104 60 Q90 30 112 8 Q128 36 104 60z" fill="#2F8A57" />
+                                <path d="M94 168 Q70 160 56 172 Q76 182 94 168z" fill="#E6F0E9" stroke="#2F7A4E"
+                                    stroke-width="1.5" />
+                                <!-- books -->
+                                <rect x="100" y="148" width="205" height="42" rx="5" fill="#4D9E63" />
+                                <rect x="266" y="153" width="40" height="32" rx="3" fill="#F7F1DC" />
+                                <path d="M270 160h30M270 167h30M270 174h30" stroke="#D9CFA9" stroke-width="2" />
+                                <path d="M118 150v38M128 150v38" stroke="#2E7A49" stroke-width="2.5" />
+                                <rect x="112" y="108" width="195" height="40" rx="5" fill="#EBD9A2" />
+                                <rect x="266" y="113" width="41" height="30" rx="3" fill="#FBF6E6" />
+                                <path d="M270 120h31M270 127h31M270 134h31" stroke="#E2D6AE" stroke-width="2" />
+                                <path d="M130 110v36M140 110v36" stroke="#C9B574" stroke-width="2.5" />
+                                <rect x="140" y="66" width="167" height="42" rx="5" fill="#1F5B3F" />
+                                <rect x="266" y="71" width="41" height="32" rx="3" fill="#F7F1DC" />
+                                <path d="M270 78h31M270 85h31M270 92h31" stroke="#D9CFA9" stroke-width="2" />
+                                <path d="M158 68v38M168 68v38" stroke="#14432E" stroke-width="2.5" />
+                            </svg>
+                        </div>
                     </div>
 
                     <div class="mini">
-                        <div class="minicard">
-                            <div class="micon">📚</div>
-                            <div>
-                                <div class="mnum" id="statOverdue">0</div>
-                                <div class="mlbl">Overdue books</div>
-                            </div>
-                        </div>
-                        <div class="minicard">
-                            <div class="micon ok">✅</div>
-                            <div>
-                                <div class="mnum" id="statPaid">₱0</div>
-                                <div class="mlbl">Total paid</div>
-                            </div>
-                        </div>
+                        <button class="minicard" id="cardOverdue" type="button">
+                            <span class="micon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#0C4A34" stroke-width="1.6"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M12 7c-2-1.6-5-2-8-1.5v12c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-12C17 5 14 5.4 12 7z" />
+                                    <path
+                                        d="M12 7v12M6.5 9.2c1.2 0 2.2.1 3.2.4M6.5 12.2c1.2 0 2.2.1 3.2.4M17.5 9.2c-1.2 0-2.2.1-3.2.4M17.5 12.2c-1.2 0-2.2.1-3.2.4" />
+                                </svg>
+                            </span>
+                            <span class="mdiv" aria-hidden="true"></span>
+                            <span class="mtext">
+                                <span class="mnum" id="statOverdue">0</span>
+                                <span class="mlbl">Overdue books</span>
+                                <span class="mnote" id="statOverdueNote">You're all caught up!</span>
+                            </span>
+                            <svg class="mchev" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                        <button class="minicard gold" id="cardPaid" type="button">
+                            <span class="micon gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="11" cy="13" r="8" fill="#F2B63C" stroke="#8A5A12" stroke-width="1.3" />
+                                    <circle cx="17.5" cy="6.5" r="3" fill="#F8D57E" stroke="#8A5A12"
+                                        stroke-width="1.1" />
+                                    <text x="11" y="17" text-anchor="middle" font-size="11" font-weight="800"
+                                        font-family="Segoe UI, Arial, sans-serif" fill="#5B3A06">₱</text>
+                                </svg>
+                            </span>
+                            <span class="mdiv" aria-hidden="true"></span>
+                            <span class="mtext">
+                                <span class="mnum" id="statPaid">₱0</span>
+                                <span class="mlbl">Total paid</span>
+                                <span class="mnote">Keep it up!</span>
+                            </span>
+                            <svg class="mchev" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
                     </div>
                 </section>
 
-                <div class="tabs" role="tablist">
-                    <button id="tabOut" class="tab active" type="button" role="tab">Outstanding</button>
-                    <button id="tabHist" class="tab" type="button" role="tab">Payment History</button>
-                </div>
+                <section class="panel" id="panel">
+                    <div class="tabs" role="tablist">
+                        <button id="tabOut" class="tab active" type="button" role="tab">Outstanding</button>
+                        <button id="tabHist" class="tab" type="button" role="tab">Payment History</button>
+                    </div>
 
-                <div id="list" class="list"></div>
+                    <div id="list" class="list"></div>
+                </section>
 
                 <div class="demo" id="demoBar" hidden>
                     Demo mode: <button id="sampleBtn" type="button">Add sample overdue book and damage fine</button>
@@ -180,7 +232,7 @@
 
                 <nav class="sf-col sf-services" aria-label="Library services">
                     <h3>Library Services</h3>
-                    <button type="button" data-info="services:guidelines">Borrowing Guidelines</button>
+                    <a href="borrowing_guidelines.html" data-page="borrowing_guidelines.html">Borrowing Guidelines</a>
                     <button type="button" data-info="services:returns">Return Policies</button>
                     <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
                 </nav>

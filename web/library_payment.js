@@ -7,6 +7,8 @@ const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
 const BORROWINGS_PAGE = "library_barrowings.html";
 const PAYMENTS_PAGE = "library_payment.html";
+const CATALOG_PAGE = "library_catalog.html";
+const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
 const ACCOUNT_PAGE = "account_setting.html";
 
 /* Same background images as the dashboard (shown, blurred, in the top banner) */
@@ -136,7 +138,7 @@ const NAV_MENUS = [
     {
         label: "Library Services",
         items: [
-            { label: "Borrowing Guidelines", info: "services:guidelines" },
+            { label: "Borrowing Guidelines", page: BORROWING_GUIDELINES_PAGE },
             { label: "Return Policies", info: "services:returns" },
             { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
         ],
@@ -167,6 +169,15 @@ function buildNavMenu(group) {
         if (item.href) {
             node = el("a", "nd-item", item.label);
             node.href = item.href;
+        } else if (item.page) {
+            node = el("a", "nd-item", item.label);
+            node.href = item.page;
+            node.addEventListener("click", (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+                e.preventDefault();
+                closeHeaderMenus();
+                goTo(item.page);
+            });
         } else {
             node = el("button", "nd-item", item.label);
             node.type = "button";
@@ -187,6 +198,7 @@ function buildNavMenu(group) {
 function buildHeaderNav() {
     const host = $("headerNav");
     [
+        ["Library Catalog", CATALOG_PAGE],
         ["My Borrowing", BORROWINGS_PAGE],
         ["Fines & Payment", PAYMENTS_PAGE],
     ].forEach(([label, page]) => {
@@ -202,6 +214,7 @@ function buildHeaderNav() {
 }
 wirePageLink($("brandLink"), DASHBOARD_PAGE);
 wirePageLink($("backBtn"), DASHBOARD_PAGE);
+document.querySelectorAll("a[data-page]").forEach((a) => wirePageLink(a, a.dataset.page));
 wirePageLink($("accountSettingsBtn"), ACCOUNT_PAGE);
 
 $("signoutBtn").addEventListener("click", async () => {
@@ -310,7 +323,7 @@ const LIBRARY_INFO = {
 };
 const INFO_GROUPS = {
     about: { title: "University Library", keys: ["vision", "hours", "contact", "developers"] },
-    services: { title: "Library Services", keys: ["guidelines", "returns"] },
+    services: { title: "Library Services", keys: ["returns"] },
 };
 
 function showInfoTab(key) {
@@ -452,6 +465,7 @@ function renderSummary() {
     $("payAllBtn").disabled = payable === 0;
     $("payAllBtn").textContent = payable > 0 ? `Pay ${peso(payable)}` : "Pay All";
     $("statOverdue").textContent = data.accruing.length;
+    $("statOverdueNote").textContent = data.accruing.length > 0 ? "Return them to stop the fine." : "You're all caught up!";
     $("statPaid").textContent = peso(paid);
 }
 
@@ -472,7 +486,7 @@ function renderList() {
         const growing = data.accruing;
         const fines = unpaid().sort((a, b) => b.created_on.localeCompare(a.created_on));
         if (!growing.length && !fines.length) {
-            host.appendChild(emptyState("🎉 No outstanding fines!", "Borrow responsibly and return on time to keep it that way."));
+            host.appendChild(emptyState("No outstanding fines!", "You're all clear. Keep reading and make the most out of your library journey!"));
             return;
         }
         growing.forEach((a) => host.appendChild(accruingCard(a)));
@@ -659,6 +673,8 @@ $("receiptBtn").addEventListener("click", () => { if (lastPayment) downloadRecei
 /* ===== Tabs, demo bar, loading ===== */
 $("tabOut").addEventListener("click", () => { tab = "outstanding"; renderList(); });
 $("tabHist").addEventListener("click", () => { tab = "history"; renderList(); });
+$("cardOverdue").addEventListener("click", () => { tab = "outstanding"; renderList(); $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("cardPaid").addEventListener("click", () => { tab = "history"; renderList(); $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 if (DEMO_MODE) {
     $("demoBar").hidden = false;
