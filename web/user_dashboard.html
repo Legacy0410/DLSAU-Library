@@ -80,7 +80,8 @@
 
                     <div class="stats">
                         <div class="stat-card" id="stat1">
-                            <span class="stat-ic" data-icon="book"></span>
+                            <span class="stat-ic"><img src="images/icon_book.png" alt=""
+                                    onerror="this.style.display='none'"></span>
                             <div class="stat-body">
                                 <div class="num" id="statBorrowed">0</div>
                                 <div class="lbl">Books Borrowed</div>
@@ -89,7 +90,8 @@
                             </div>
                         </div>
                         <div class="stat-card" id="stat2">
-                            <span class="stat-ic amber" data-icon="calendar"></span>
+                            <span class="stat-ic"><img src="images/icon_calendar.png" alt=""
+                                    onerror="this.style.display='none'"></span>
                             <div class="stat-body">
                                 <div class="num" id="statDue">0</div>
                                 <div class="lbl">Due Soon / Overdue</div>
@@ -98,7 +100,8 @@
                             </div>
                         </div>
                         <div class="stat-card" id="stat3">
-                            <span class="stat-ic" data-icon="wallet"></span>
+                            <span class="stat-ic"><img src="images/icon_wallet.png" alt=""
+                                    onerror="this.style.display='none'"></span>
                             <div class="stat-body">
                                 <div class="num" id="statFines">₱0</div>
                                 <div class="lbl">Unpaid Fines</div>
@@ -119,7 +122,6 @@
                     <!-- Library Catalog: search + category filters -->
                     <section class="card explore" aria-labelledby="exploreTitle">
                         <div class="card-head">
-                            <span class="ch-ic lg" data-module-icon="Library Catalog"></span>
                             <div>
                                 <h2 id="exploreTitle">Explore the Library Catalog</h2>
                                 <p>Search for books, authors, or ISBN. Discover something new today!</p>
@@ -245,43 +247,49 @@
                                 <div class="sf-sub">De La Salle Araneta University</div>
                             </div>
                         </div>
-                        <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of
-                            due dates, and paying fines, all in one place.</p>
+                        <p>Discover knowledge. Inspire possibilities.</p>
+                        <p>Your digital gateway to books, learning, and discovery.</p>
                     </div>
 
-                    <nav class="sf-col" aria-label="Library links">
-                        <h3>Library</h3>
+                    <nav class="sf-col sf-explore" aria-label="Explore">
+                        <h3>Explore</h3>
                         <button type="button" data-go="Library Catalog">Library Catalog</button>
                         <button type="button" data-go="My Borrowings">My Borrowing</button>
                         <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
-                    </nav>
-
-                    <nav class="sf-col" aria-label="Account links">
-                        <h3>Account</h3>
                         <button type="button" data-go="Account Settings">Account Settings</button>
-                        <button type="button" id="footerAbout">About</button>
                     </nav>
 
-                    <div class="sf-col sf-contact">
-                        <h3>Contact</h3>
-                        <address>
-                            <strong>De La Salle Araneta University</strong><br>
-                            Location:<br>
-                            3rd Floor, Life Science Building<br>
-                            Salvador Araneta Campus, 303 Victoneta Ave.<br>
-                            Potrero, Malabon City<br>
-                            1475 Metro Manila, Philippines<br>
-                            T: (02) 8330-9128 loc. 112<br>
-                            <a href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a>
-                        </address>
+                    <nav class="sf-col sf-about" aria-label="About">
+                        <h3>About</h3>
+                        <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                        <button type="button" data-info="about:hours">Service Hours</button>
+                        <button type="button" data-info="about:contact">Contact Us</button>
+                        <button type="button" data-info="about:developers">Meet the Developers</button>
+                    </nav>
+
+                    <nav class="sf-col sf-services" aria-label="Library services">
+                        <h3>Library Services</h3>
+                        <button type="button" data-info="services:guidelines">Borrowing Guidelines</button>
+                        <button type="button" data-info="services:returns">Return Policies</button>
+                        <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                    </nav>
+
+                    <div class="sf-col sf-visit">
+                        <h3>Visit Us</h3>
+                        <ul>
+                            <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                            <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                            <li><span data-icon="mail"></span><a
+                                    href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a></li>
+                        </ul>
                     </div>
                 </div>
 
                 <div class="sf-bar">
                     <div class="sf-bar-inner">
-                        <span>© <span id="footerYear"></span> De La Salle Araneta University Library. All rights
-                            reserved.</span>
-                        <button class="sf-top" id="backToTop" type="button">Back to top ↑</button>
+                        <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                        <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                            data-icon="arrowUp"></button>
                     </div>
                 </div>
             </footer>
@@ -298,15 +306,15 @@
         </div>
     </div>
 
-    <!-- About dialog (opened from the header's About item) -->
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
     <div class="overlay" id="aboutOverlay" hidden>
-        <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
             <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
                 onerror="this.style.display='none'">
             <h2 id="aboutTitle">University Library</h2>
             <p class="about-sub">De La Salle Araneta University</p>
-            <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of due dates,
-                and paying fines, all in one place.</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
             <button class="primary" id="aboutClose" type="button">Close</button>
         </div>
     </div>
