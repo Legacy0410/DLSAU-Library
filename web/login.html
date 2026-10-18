@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ALIW Library System - Login</title>
+    <title>DLSAU Library</title>
     <link rel="stylesheet" href="login.css">
 </head>
 
@@ -17,38 +17,178 @@
     </div>
 
     <div id="app" class="hidden">
-        <div id="bg"></div>
-        <div id="bgNext"></div>
+        <canvas id="bgCanvas" aria-hidden="true"></canvas>
+        <div class="layout">
+            <!-- Left: welcome text + illustration -->
+            <section class="hero">
+                <p class="eyebrow">University Library</p>
+                <h1>Knowledge begins with <em>discovery</em>.</h1>
+                <p class="lead">Access the resources you need to learn, research, and grow. Explore the DLSAU Library
+                    collection and manage your borrowing with ease.</p>
 
-        <header>
-            <img src="images/dlsaulogos1.png" alt="" width="340" height="50" onerror="this.style.display='none'">
-            <button id="exitBtn" aria-label="Exit">✕</button>
-        </header>
-
-        <main>
-            <section class="card" id="card">
-                <img class="profile" src="images/profilepic2.png" alt="" width="120" height="120"
-                    onerror="this.style.display='none'">
-                <h1>Welcome Back</h1>
-                <p class="sub">Sign in to continue</p>
-
-                <label for="entryuser">Email</label>
-                <input id="entryuser" type="text" autocomplete="username">
-
-                <label for="entrypass">Password</label>
-                <div class="passwrap">
-                    <input id="entrypass" type="password" autocomplete="current-password">
-                    <button id="toggleBtn" type="button" aria-label="Show password">👁</button>
-                </div>
-
-                <div id="capsWarning" hidden>⚠️ Caps Lock is ON</div>
-
-                <button id="loginBtn" class="primary">SIGN IN</button>
-                <a href="#" id="forgotLink">Forgot your password?</a>
+                <svg class="illustration" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- soft background shapes -->
+                    <ellipse cx="190" cy="165" rx="165" ry="55" fill="#e6ece1" />
+                    <ellipse cx="170" cy="105" rx="105" ry="55" fill="#e3eadf" />
+                    <!-- small doodles -->
+                    <ellipse cx="38" cy="58" rx="5" ry="9" transform="rotate(-30 38 58)" fill="none" stroke="#1f5a3d"
+                        stroke-width="1.5" />
+                    <path d="M70 52 q8 14 4 30 M70 52 q-6 8 -4 18" fill="none" stroke="#1f5a3d" stroke-width="1.5"
+                        stroke-linecap="round" />
+                    <path d="M28 88 q8 -3 16 0" fill="none" stroke="#1f5a3d" stroke-width="1.5"
+                        stroke-linecap="round" />
+                    <!-- plant behind books -->
+                    <path d="M300 130 q-6 -40 20 -92" fill="none" stroke="#1f5a3d" stroke-width="1.6" />
+                    <path d="M319 40 q-22 8 -28 38 q22 -6 28 -38z" fill="#6fae85" />
+                    <path d="M318 62 q22 4 34 -18 q-26 -4 -34 18z" fill="#8cc09d" />
+                    <path d="M308 92 q-26 4 -34 30 q26 -2 34 -30z" fill="#5f9f77" />
+                    <path d="M310 100 q24 -2 38 18 q-26 8 -38 -18z" fill="#7db592" />
+                    <path d="M330 135 q10 -6 24 -2 q-8 14 -24 2z" fill="#6fae85" />
+                    <!-- stacked books (right) -->
+                    <!-- bottom book -->
+                    <rect x="186" y="138" width="148" height="26" rx="3" fill="#2f7a4f" stroke="#1f5a3d"
+                        stroke-width="1.2" />
+                    <rect x="198" y="143" width="130" height="16" fill="#f3ecd0" stroke="#1f5a3d" stroke-width="1" />
+                    <path d="M204 148 H322 M204 153 H322" stroke="#d9cf9f" stroke-width="1" fill="none" />
+                    <path d="M192 144 V158" stroke="#1f5a3d" stroke-width="1.2" />
+                    <!-- middle book -->
+                    <rect x="196" y="113" width="136" height="25" rx="3" fill="#4f9a6b" stroke="#1f5a3d"
+                        stroke-width="1.2" />
+                    <rect x="208" y="118" width="118" height="15" fill="#fbf6e3" stroke="#1f5a3d" stroke-width="1" />
+                    <path d="M214 123 H320 M214 128 H320" stroke="#e4d9a6" stroke-width="1" fill="none" />
+                    <path d="M202 119 V132" stroke="#1f5a3d" stroke-width="1.2" />
+                    <!-- top book -->
+                    <rect x="190" y="90" width="128" height="23" rx="3" fill="#d9c98a" stroke="#1f5a3d"
+                        stroke-width="1.2" />
+                    <rect x="202" y="95" width="110" height="13" fill="#f3ecd0" stroke="#1f5a3d" stroke-width="1" />
+                    <path d="M208 99 H306 M208 103 H306" stroke="#d9cf9f" stroke-width="1" fill="none" />
+                    <path d="M196 96 V107" stroke="#1f5a3d" stroke-width="1.2" />
+                    <!-- open book (left) -->
+                    <path d="M28 162 Q78 144 120 164 Q162 144 212 162 L212 196 Q162 178 120 198 Q78 178 28 196 Z"
+                        fill="#2f7a4f" stroke="#1f5a3d" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M36 152 Q80 134 120 154 L120 190 Q80 170 36 188 Z" fill="#fbf6e3" stroke="#1f5a3d"
+                        stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M120 154 Q160 134 204 152 L204 188 Q160 170 120 190 Z" fill="#f5efd6" stroke="#1f5a3d"
+                        stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M48 160 Q80 148 110 162 M48 169 Q80 157 110 171 M48 178 Q80 166 110 180" stroke="#4f9a6b"
+                        stroke-width="1.6" fill="none" stroke-linecap="round" />
+                    <path d="M130 162 Q160 148 194 160 M130 171 Q160 157 194 169 M130 180 Q160 166 194 178"
+                        stroke="#4f9a6b" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                </svg>
             </section>
-        </main>
 
-        <a href="#" id="helpLink">Don't have an account? Help</a>
+            <!-- Right: sign in card -->
+            <main>
+                <section class="card" id="card">
+                    <!-- Brand -->
+                    <div class="brand">
+                        <span class="brandname">DLSAU Library</span>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="tabs" role="tablist">
+                        <span class="tab-indicator" id="tabIndicator"></span>
+                        <button type="button" class="tab active" id="tabLogin" role="tab" aria-selected="true">Sign
+                            In</button>
+                        <button type="button" class="tab" id="tabRegister" role="tab" aria-selected="false">Create
+                            Account</button>
+                    </div>
+
+                    <!-- Sign in panel -->
+                    <div id="panelLogin" class="panel">
+                        <div class="banner" role="alert" hidden></div>
+
+                        <label for="entryuser">Email</label>
+                        <input id="entryuser" type="text" autocomplete="username" placeholder="you@dlsau.edu.ph">
+                        <p class="fielderr" id="entryuserErr" hidden></p>
+
+                        <label for="entrypass">Password</label>
+                        <div class="passwrap">
+                            <input id="entrypass" type="password" autocomplete="current-password"
+                                placeholder="Enter your password">
+                            <button id="toggleBtn" type="button" aria-label="Show password">
+                                <svg id="eyeOpen" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="eyeClosed" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true" hidden>
+                                    <path
+                                        d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94" />
+                                    <path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19" />
+                                    <path d="M1 1l22 22" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <p class="fielderr" id="entrypassErr" hidden></p>
+
+                        <div id="capsWarning" hidden>⚠️ Caps Lock is ON</div>
+
+                        <button id="loginBtn" class="primary">SIGN IN</button>
+                        <a href="#" id="forgotLink">Forgot your password?</a>
+                    </div>
+
+                    <!-- Create account panel -->
+                    <div id="panelRegister" class="panel" hidden>
+                        <div class="banner" role="alert" hidden></div>
+
+                        <label for="regUser">Full Name</label>
+                        <input id="regUser" type="text" autocomplete="name" placeholder="e.g. Maria Santos">
+                        <p class="fielderr" id="regUserErr" data-hides="regUserHint" hidden></p>
+                        <p class="hint" id="regUserHint">3-50 characters: letters, spaces, dots, hyphens or apostrophes.
+                        </p>
+
+                        <label for="regEmail">Email</label>
+                        <input id="regEmail" type="email" autocomplete="email" placeholder="you@dlsau.edu.ph">
+                        <p class="fielderr" id="regEmailErr" data-hides="regEmailHint" hidden></p>
+                        <p class="hint" id="regEmailHint">Use your DLSAU email so we can verify you.</p>
+
+                        <label for="regId">School ID Number</label>
+                        <input id="regId" type="text" inputmode="numeric" maxlength="14" autocomplete="off"
+                            placeholder="Enter your School ID number">
+                        <p class="fielderr" id="regIdErr" hidden></p>
+
+                        <label for="regPass">Password (min. 6 characters)</label>
+                        <div class="passwrap">
+                            <input id="regPass" type="password" autocomplete="new-password"
+                                placeholder="Create a password">
+                            <button id="regToggleBtn" type="button" aria-label="Show password">
+                                <svg id="regEyeOpen" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="regEyeClosed" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true" hidden>
+                                    <path
+                                        d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94" />
+                                    <path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19" />
+                                    <path d="M1 1l22 22" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="fielderr" id="regPassErr" data-hides="strength,strengthText" hidden></p>
+                        <div class="strength" id="strength"><span></span><span></span><span></span></div>
+                        <p class="hint" id="strengthText">Use at least 6 characters.</p>
+
+                        <button id="registerBtn" class="primary">CREATE ACCOUNT</button>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="cardfoot">
+                        <p class="legal"><a href="#" id="termsLink">Terms of Service</a><span>·</span><a href="#"
+                                id="privacyLink">Privacy Policy</a></p>
+                        <p class="copy">© 2026 De La Salle Araneta University Library</p>
+                    </div>
+                </section>
+            </main>
+        </div>
     </div>
 
     <!-- Alert dialog (replaces sweetalert messagebox) -->
@@ -61,16 +201,139 @@
         </div>
     </div>
 
-    <!-- Forgot password dialog -->
-    <div class="overlay" id="resetOverlay" hidden>
-        <div class="dialog">
-            <h2 class="reset-title">Reset Password</h2>
-            <p id="resetDesc" class="desc">Enter your Username or Email. A verification code will be sent to your
-                registered email address.</p>
-            <input id="resetInput" type="text" placeholder="Username or Email">
-            <div class="btnrow">
-                <button class="primary" id="resetAction">Send Code</button>
-                <button class="cancel" id="resetCancel">Cancel</button>
+    <!-- Terms of Service / Privacy Policy dialog -->
+    <div class="overlay legal-overlay" id="legalOverlay" hidden>
+        <div class="dialog legal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+            <div class="legalhead">
+                <h2 id="legalTitle">Privacy Policy</h2>
+                <button type="button" class="closebtn" id="legalClose" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="tabs" id="legalTabs" role="tablist">
+                <span class="tab-indicator right" id="legalIndicator"></span>
+                <button type="button" class="tab" id="legalTabTerms" role="tab" aria-selected="false">Terms of
+                    Service</button>
+                <button type="button" class="tab active" id="legalTabPrivacy" role="tab" aria-selected="true">Privacy
+                    Policy</button>
+            </div>
+
+            <div id="legalBody" tabindex="0">
+                <!-- Terms of Service -->
+                <div id="legalTerms" hidden>
+                    <p class="updated">Last updated: October 18, 2026</p>
+                    <p>These terms apply to your use of the ALIW Library System of De La Salle Araneta University
+                        (DLSAU). By creating an account or signing in, you agree to them.</p>
+
+                    <h3>1. Who can use the System</h3>
+                    <ul>
+                        <li>The System is for DLSAU students and other users the library has approved.</li>
+                        <li>You must register with your own valid School ID number and provide accurate
+                            information.</li>
+                    </ul>
+
+                    <h3>2. Your account</h3>
+                    <ul>
+                        <li>Keep your password private. You are responsible for all activity under your account.</li>
+                        <li>Do not share your account, or let someone else borrow items using it.</li>
+                        <li>Tell the library right away if you think your account has been used without your
+                            permission.</li>
+                    </ul>
+
+                    <h3>3. Borrowing and reservations</h3>
+                    <ul>
+                        <li>Loan periods, borrowing limits and renewal rules are set by the library and may change.</li>
+                        <li>You must return borrowed items on time and in good condition.</li>
+                        <li>Reserved items that are not picked up within the time the library sets may be released to
+                            other users.</li>
+                    </ul>
+
+                    <h3>4. Fines, loss and damage</h3>
+                    <ul>
+                        <li>Overdue, lost or damaged items may result in fines or replacement charges under library
+                            policy.</li>
+                        <li>Unpaid fines or unreturned items may limit your borrowing or lead to a suspended
+                            account.</li>
+                    </ul>
+
+                    <h3>5. Acceptable use</h3>
+                    <ul>
+                        <li>Do not try to access other users' accounts, bypass the sign-in lockout or disrupt the
+                            System.</li>
+                        <li>Do not use the System for anything unlawful, or give false information when registering.
+                        </li>
+                        <li>Do not copy, share or resell library materials or digital resources beyond what their
+                            licenses allow.</li>
+                    </ul>
+
+                    <h3>6. Suspension and termination</h3>
+                    <p>The library may suspend or close an account that breaks these terms, has unresolved
+                        obligations, or is no longer eligible, for example after a student leaves the University.</p>
+
+                    <h3>7. Availability and liability</h3>
+                    <p>We work to keep the System available and accurate, but we do not promise it will always be
+                        uninterrupted or error-free. To the extent the law allows, DLSAU is not liable for losses
+                        caused by downtime, or by the misuse of your account when you did not keep your password
+                        safe.</p>
+
+                    <h3>8. Changes to these terms</h3>
+                    <p>We may update these terms from time to time. The date at the top shows the latest version.
+                        Continuing to use the System after a change means you accept it.</p>
+
+                </div>
+
+                <!-- Privacy Policy -->
+                <div id="legalPrivacy">
+                    <p class="updated">Last updated: October 18, 2026</p>
+                    <p>We respect your privacy and handle personal information in line with the Data Privacy Act of
+                        2012 (Republic Act No. 10173) of the Philippines.</p>
+
+                    <h3>1. What we collect</h3>
+                    <ul>
+                        <li><strong>Account:</strong> username, email address, School ID number and a securely hashed
+                            version of your password (never the plain text).</li>
+                        <li><strong>Library activity:</strong> items you borrow, reserve and return, due dates, fines
+                            and account status.</li>
+                        <li><strong>Security information:</strong> failed sign-in attempts, used to temporarily lock
+                            sign-in.</li>
+                    </ul>
+                    <p>We do not collect payment card details and we do not use advertising or tracking tools.</p>
+
+                    <h3>2. How we use it</h3>
+                    <ul>
+                        <li>To create and manage your account and confirm you are a DLSAU student or library user.
+                        </li>
+                        <li>To process borrowing, reservations, returns and any fines.</li>
+                        <li>To keep your account secure and help you regain access if you forget your password.</li>
+                        <li>To contact you about your account, such as overdue items.</li>
+                        <li>To prepare anonymous statistics that help improve library services.</li>
+                    </ul>
+
+                    <h3>3. Sharing</h3>
+                    <p>We do not sell or rent your information. We share it only with authorized library staff and
+                        university offices that need it to serve you, with service providers such as email delivery
+                        who must keep it confidential, and when the law requires it.</p>
+
+                    <h3>4. Storage and security</h3>
+                    <p>Your information is stored in the University's library database and only authorized staff can
+                        access it. We keep it while your account is active and as long afterwards as library records
+                        and university policy require, then delete or anonymize it. If a breach puts your information
+                        at risk, we will notify you and the National Privacy Commission as the law requires.</p>
+
+                    <h3>5. Browser storage</h3>
+                    <p>After you sign in, your username is kept in your browser's session storage so the System can
+                        show your account pages. It is cleared when you close the tab or browser.</p>
+
+                    <h3>6. Your rights</h3>
+                    <p>You have the right to be informed, to access and correct your information, to object or
+                        withdraw consent, to have your information erased or blocked where the law allows, to data
+                        portability, to claim damages for unlawful use, and to file a complaint with the National
+                        Privacy Commission (privacy.gov.ph). To use these rights, contact the library. We may ask you
+                        to verify your identity first.</p>
+
+                    <h3>7. Changes</h3>
+                    <p>We may update this policy. The date at the top shows the latest version.</p>
+
+                </div>
             </div>
         </div>
     </div>

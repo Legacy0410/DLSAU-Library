@@ -69,6 +69,7 @@ const MODULES = [
     { text: "Account Settings", nav: "Account Settings", navHidden: true, page: ACCOUNT_PAGE },
 ];
 const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
+const RETURN_POLICIES_PAGE = "return_policies.html";
 
 let isLaunching = false;
 function goToPage(page) {
@@ -307,7 +308,7 @@ const NAV_MENUS = [
         label: "Library Services",
         items: [
             { label: "Borrowing Guidelines", page: BORROWING_GUIDELINES_PAGE },
-            { label: "Return Policies", info: "services:returns" },
+            { label: "Return Policies", page: RETURN_POLICIES_PAGE },
             { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
         ],
     },

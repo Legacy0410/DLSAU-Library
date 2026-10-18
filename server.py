@@ -12,6 +12,7 @@ import secrets
 import smtplib
 import sqlite3
 import time
+import unicodedata
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from email.message import EmailMessage
@@ -34,6 +35,8 @@ FINE_PER_DAY = int(os.environ.get("FINE_PER_DAY", "5")
                    )    # pesos per overdue day
 # matches the login page's rule
 MIN_PASSWORD = 4
+# the Create account page asks for at least this many
+REGISTER_MIN_PASSWORD = 6
 # profile picture data URL (the whole request is capped at 64 KB)
 MAX_PICTURE_CHARS = 50_000
 OTP_TTL_SECONDS = 10 * 60
@@ -70,6 +73,11 @@ def init_db(path=None):
     # databases created before book covers existed get the new column
     if "cover_image" not in [r[1] for r in db.execute("PRAGMA table_info(books)")]:
         db.execute("ALTER TABLE books ADD COLUMN cover_image TEXT")
+    # databases created before sign-up existed get the School ID column
+    if "id_number" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
+        db.execute("ALTER TABLE users ADD COLUMN id_number TEXT")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_users_id_number "
+               "ON users (id_number) WHERE id_number IS NOT NULL")
     db.close()
 
 
@@ -266,6 +274,53 @@ def api_login():
 def api_logout():
     session.clear()
     return jsonify(success=True)
+
+
+# ----------------------------------------------------------------------------
+# Create account (the sign-up form on the login page)
+# ----------------------------------------------------------------------------
+def clean_full_name(v):
+    """3-50 letters, spaces, dots, hyphens or apostrophes (same rule as the login page)."""
+    name = " ".join(str(v or "").split())
+    def is_letter(c): return c.isalpha(
+    ) or unicodedata.category(c).startswith("M")
+    if 3 <= len(name) <= 50 and is_letter(name[0]) and all(is_letter(c) or c in " .'\u2019-" for c in name):
+        return name
+    return None
+
+
+def valid_school_id(v):
+    """Format 2024-00-123456 (same rule as the login page)."""
+    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{6}", v)) and 1946 <= int(v[:4]) <= 2026 and v[5:7] == "00"
+
+
+@app.post("/api/register")
+def api_register():
+    d = body()
+    name = clean_full_name(d.get("full_name"))
+    email = clean_email(d.get("email"))
+    school_id = str(d.get("idNumber", "")).strip()
+    pw = str(d.get("password", ""))
+    if not name:
+        return jsonify(success=False, msg="Enter your full name (3-50 letters, spaces, dots, hyphens or apostrophes).")
+    if not email:
+        return jsonify(success=False, msg="Enter a valid email address.")
+    if not valid_school_id(school_id):
+        return jsonify(success=False, msg="Enter a valid School ID number.")
+    if not (REGISTER_MIN_PASSWORD <= len(pw) <= 128):
+        return jsonify(success=False, msg=f"Use at least {REGISTER_MIN_PASSWORD} characters for your password.")
+    db = get_db()
+    try:
+        with tx(db):
+            if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                raise Fail("That email is already registered.")
+            if db.execute("SELECT 1 FROM users WHERE id_number = ?", (school_id,)).fetchone():
+                raise Fail("That School ID number is already registered.")
+            db.execute("INSERT INTO users (email, password_hash, full_name, role, id_number) VALUES (?,?,?, 'regular', ?)",
+                       (email, generate_password_hash(pw), name, school_id))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
 
 
 # ----------------------------------------------------------------------------

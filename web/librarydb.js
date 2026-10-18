@@ -1,234 +1,264 @@
-/* Shared data layer for the website (replaces the book + borrowing parts of student_db).
-   Books come from books-data.js (generated from booksdatabase.xlsx).
-   Borrowings are saved in this browser (localStorage) until you have a real backend. */
-const LibraryDB = (() => {
-    const KEY = "aliw_borrowings_v1";
-    const LOAN_DAYS = 7; // assumption: loan period. Change to match your library's rule.
-    let memory = []; // fallback when localStorage is unavailable
+/* ===== Configuration ===== */
+/* The browser cannot read SQLite, hash against the database, or send Gmail SMTP mail.
+   Those parts of login.py must run on a server. Until you have one, DEMO_MODE uses
+   the fake data below. Set DEMO_MODE = false and point API_URL at your backend. */
+const DEMO_MODE = false;
+const API_URL = "/api";
+const DASHBOARDS = { admin: "admin_dashboard.html", regular: "user_dashboard.html" };
 
-    function read() {
-        try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-        catch (_) { return memory; }
+const DEMO_USERS = {
+    "admin@example.com": { password: "admin", role: "admin", status: "Active", email: "admin@example.com" },
+    "student@example.com": { password: "1234", role: "regular", status: "Active", email: "student@example.com" },
+    "banned@example.com": { password: "1234", role: "regular", status: "Suspended", email: "banned@example.com" },
+};
+
+/* ===== Helpers ===== */
+const $ = (id) => document.getElementById(id);
+const entryuser = $("entryuser");
+const entrypass = $("entrypass");
+const lockout = { count: 0, lockedUntil: null };
+
+/* ===== Backend calls (replace the demo branch with real fetch calls) ===== */
+async function post(path, body) {
+    const res = await fetch(API_URL + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    });
+    return res.json();
+}
+
+const api = {
+    // -> { found, suspended, valid, role }
+    async login(username, password) {
+        if (!DEMO_MODE) return post("/login", { username, password });
+        const u = DEMO_USERS[username.toLowerCase()];
+        if (!u) return { found: false };
+        if (u.status === "Suspended") return { found: true, suspended: true };
+        return { found: true, suspended: false, valid: u.password === password, role: u.role };
+    },
+    // -> { email }
+    async getEmail(identifier) {
+        if (!DEMO_MODE) return post("/forgot/email", { identifier });
+        const u = DEMO_USERS[identifier.toLowerCase()];
+        return { email: u ? u.email : null };
+    },
+    // The server generates the OTP and emails it
+    async sendOtp(identifier) {
+        if (!DEMO_MODE) return post("/forgot/send-otp", { identifier });
+        window._demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+        console.log(`[DEBUG] Generated OTP: ${window._demoOtp}`);
+        return { success: true };
+    },
+    async verifyOtp(identifier, otp) {
+        if (!DEMO_MODE) return post("/forgot/verify-otp", { identifier, otp });
+        return { valid: otp === window._demoOtp };
+    },
+    async updatePassword(identifier, newPassword, otp) {
+        if (!DEMO_MODE) return post("/forgot/update-password", { identifier, newPassword, otp });
+        const u = DEMO_USERS[identifier.toLowerCase()];
+        if (!u) return { success: false, msg: "Account not found." };
+        u.password = newPassword;
+        return { success: true };
+    },
+};
+
+/* ===== Alert dialog (sweetalert replacement) ===== */
+const ICONS = { info: "ℹ️", warning: "⚠️", error: "❌" };
+function showAlert(type, title, text) {
+    return new Promise((resolve) => {
+        $("alertIcon").textContent = ICONS[type];
+        $("alertTitle").textContent = title;
+        $("alertText").textContent = text;
+        $("alertOverlay").hidden = false;
+        $("alertOk").focus();
+        $("alertOk").onclick = () => { $("alertOverlay").hidden = true; resolve(); };
+    });
+}
+const messagebox = {
+    showinfo: (t, m) => showAlert("info", t, m),
+    showwarning: (t, m) => showAlert("warning", t, m),
+    showerror: (t, m) => showAlert("error", t, m),
+};
+
+/* ===== Splash and fade in ===== */
+$("splashLogo").onerror = () => { $("splashLogo").hidden = true; $("splashFallback").hidden = false; };
+
+function finishLoading() {
+    $("splash").remove();
+    $("app").classList.remove("hidden");
+    entryuser.focus();
+}
+
+// Show the splash for a minimum time, then reveal the login screen
+setTimeout(finishLoading, 1500);
+
+/* ===== Help ===== */
+$("helpLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    messagebox.showinfo(
+        "Account Registration",
+        "Please proceed to the librarian's desk and submit your Student ID to register for a new account."
+    );
+});
+
+/* ===== Password toggle, caps lock, shake ===== */
+$("toggleBtn").addEventListener("click", () => {
+    const hidden = entrypass.type === "password";
+    entrypass.type = hidden ? "text" : "password";
+    $("eyeOpen").hidden = hidden;
+    $("eyeClosed").hidden = !hidden;
+});
+
+function checkCapsLock(e) {
+    entryuser.classList.remove("error");
+    entrypass.classList.remove("error");
+    const on = e.getModifierState && e.getModifierState("CapsLock");
+    $("capsWarning").hidden = !on;
+}
+
+function shake(el) {
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+}
+
+[entryuser, entrypass].forEach((el) => {
+    el.addEventListener("keyup", checkCapsLock);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") onLogin(); });
+});
+
+/* ===== Login ===== */
+async function onLogin() {
+    const username = entryuser.value.trim();
+    const password = entrypass.value.trim();
+
+    if (!username || !password) {
+        await messagebox.showwarning("Error", "Please fill out all fields.");
+        return;
     }
-    function write(list) {
-        memory = list;
-        try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (_) { }
+
+    if (lockout.lockedUntil) {
+        const remaining = Math.floor((lockout.lockedUntil - Date.now()) / 1000);
+        if (remaining > 0) {
+            await messagebox.showerror("Locked Out", `Too many failed attempts. Try again in ${remaining} seconds.`);
+            return;
+        }
+        lockout.lockedUntil = null;
+        lockout.count = 0;
     }
-    function isoDate(offsetDays) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        const p = (n) => String(n).padStart(2, "0");
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    }
-    const active = (r) => r.status === "borrowed" || r.status === "return_requested";
 
-    /* ----- Fines & payments ----- */
-    const FINE_PER_DAY = 5; // assumption: peso fine per overdue day. Change to match your library's rule.
-    const FKEY = "aliw_fines_v1";
-    let fmemory = [];
-    function readFines() {
-        try { return JSON.parse(localStorage.getItem(FKEY)) || []; }
-        catch (_) { return fmemory; }
-    }
-    function writeFines(list) {
-        fmemory = list;
-        try { localStorage.setItem(FKEY, JSON.stringify(list)); } catch (_) { }
-    }
-    function parseDate(s) {
-        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
-        return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-    }
-    function daysLate(due) {
-        const d = parseDate(due);
-        if (!d) return 0;
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        return Math.max(0, Math.round((today - d) / 86400000));
-    }
-    const withBook = (r) => r.status === "borrowed" || r.status === "return_requested";
-    const newId = () => `F-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    try {
+        const r = await api.login(username, password);
 
-    return {
-        LOAN_DAYS,
-        FINE_PER_DAY,
+        if (r.suspended) {
+            await messagebox.showwarning("Account Suspended", "Your account has been suspended.");
+            return;
+        }
 
-        // Fine records for a student: [{ id, book_code, book_title, kind, reason, amount, created_on, status, paid_on?, payment_ref?, method? }]
-        getFines(email) {
-            const e = String(email).toLowerCase();
-            return readFines().filter((f) => f.email === e);
-        },
+        if (r.found && r.valid) {
+            lockout.count = 0;
+            lockout.lockedUntil = null;
 
-        // Overdue books the student still has (their fine keeps growing until the book is returned)
-        getAccruing(email) {
-            const e = String(email).toLowerCase();
-            return read()
-                .filter((r) => r.email === e && withBook(r) && daysLate(r.due_date) > 0)
-                .map((r) => {
-                    const late = daysLate(r.due_date);
-                    return {
-                        book_code: r.book_code, book_title: r.book_title, borrowed_on: r.borrowed_on,
-                        due_date: r.due_date, days_late: late, amount: late * FINE_PER_DAY,
-                    };
-                });
-        },
+            try { sessionStorage.setItem("session_user", username); } catch (_) { }
 
-        // Paid fines grouped into payments, newest first
-        getPayments(email) {
-            const paid = this.getFines(email).filter((f) => f.status === "paid");
-            const byRef = {};
-            paid.forEach((f) => {
-                const p = byRef[f.payment_ref] || (byRef[f.payment_ref] = {
-                    ref: f.payment_ref, method: f.method, paid_on: f.paid_on, paid_at: f.paid_at, total: 0, items: [],
-                });
-                p.total += f.amount;
-                p.items.push({ book_title: f.book_title, reason: f.reason, amount: f.amount });
-            });
-            return Object.values(byRef).sort((a, b) => (b.paid_at || b.paid_on).localeCompare(a.paid_at || a.paid_on));
-        },
-
-        // Unpaid fines + fines still growing on overdue books (used by the dashboard)
-        getFinesTotal(email) {
-            const unpaid = this.getFines(email).filter((f) => f.status === "unpaid").reduce((t, f) => t + f.amount, 0);
-            const growing = this.getAccruing(email).reduce((t, a) => t + a.amount, 0);
-            return unpaid + growing;
-        },
-
-        // Returns an overdue book and turns its fine into an unpaid fine -> { success, fine } or { success: false, msg }
-        returnOverdue(email, bookCode) {
-            const e = String(email).toLowerCase();
-            const list = read();
-            const rec = list.find((r) => r.email === e && r.book_code === bookCode && withBook(r));
-            if (!rec) return { success: false, msg: "This borrowing was not found." };
-            const late = daysLate(rec.due_date);
-            if (late < 1) return { success: false, msg: "This book is not overdue." };
-            rec.status = "returned";
-            rec.returned_on = isoDate(0);
-            write(list);
-            const fine = {
-                id: newId(), email: e, book_code: rec.book_code, book_title: rec.book_title, kind: "overdue",
-                reason: `Overdue by ${late} day${late === 1 ? "" : "s"} (₱${FINE_PER_DAY}/day)`,
-                amount: late * FINE_PER_DAY, created_on: isoDate(0), status: "unpaid",
-            };
-            const fines = readFines();
-            fines.push(fine);
-            writeFines(fines);
-            return { success: true, fine };
-        },
-
-        // Pays unpaid fines -> { success, payment } or { success: false, msg }
-        payFines(email, fineIds, method) {
-            const e = String(email).toLowerCase();
-            const fines = readFines();
-            const picked = fines.filter((f) => f.email === e && fineIds.includes(f.id));
-            if (!picked.length || picked.length !== fineIds.length) return { success: false, msg: "One of the fines was not found." };
-            if (picked.some((f) => f.status !== "unpaid")) return { success: false, msg: "One of the fines is already paid." };
-            const now = new Date();
-            const ref = `PAY-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${Math.floor(100000 + Math.random() * 900000)}`;
-            picked.forEach((f) => {
-                f.status = "paid"; f.paid_on = isoDate(0); f.paid_at = now.toISOString(); f.payment_ref = ref; f.method = method;
-            });
-            writeFines(fines);
-            return {
-                success: true,
-                payment: {
-                    ref, method, paid_on: isoDate(0), paid_at: now.toISOString(),
-                    total: picked.reduce((t, f) => t + f.amount, 0),
-                    items: picked.map((f) => ({ book_title: f.book_title, reason: f.reason, amount: f.amount })),
-                },
-            };
-        },
-
-        // DEMO ONLY: adds one overdue book and one damaged-book fine so the Fines page can be tried out
-        addSampleData(email) {
-            const e = String(email).toLowerCase();
-            const list = read();
-            if (list.some((r) => r.email === e && r.sample)) return false;
-            const books = window.BOOKS_DATA || [];
-            const t1 = (books.find((b) => b.book_code === "BK-MAT-1003") || {}).book_title || "Sample Book";
-            const t2 = (books.find((b) => b.book_code === "BK-MAT-1004") || {}).book_title || "Sample Book 2";
-            list.push({ email: e, book_code: "BK-MAT-1003", book_title: t1, borrowed_on: isoDate(-13), due_date: isoDate(-6), status: "borrowed", sample: true });
-            write(list);
-            const fines = readFines();
-            fines.push({
-                id: newId(), email: e, book_code: "BK-MAT-1004", book_title: t2, kind: "damaged",
-                reason: "Damaged book (torn pages)", amount: 100, created_on: isoDate(0), status: "unpaid", sample: true,
-            });
-            writeFines(fines);
-            return true;
-        },
-
-        // All books, with available_copies reduced by loans made on this site
-        getBooks() {
-            const loans = read().filter(active);
-            return (window.BOOKS_DATA || []).map((b) => {
-                const taken = loans.filter((l) => l.book_code === b.book_code).length;
-                const available = Math.max(0, b.available_copies - taken);
-                return { ...b, available_copies: available };
-            });
-        },
-
-        // Borrowing records for one student: [{ book_code, due_date, status, ... }]
-        getBorrowings(email) {
-            return read().filter((r) => r.email === String(email).toLowerCase());
-        },
-
-        // Returns a borrowed book -> { success } or { success: false, msg }
-        // Overdue books cannot be returned here; they are returned from Fines & Payments.
-        returnBook(email, bookCode) {
-            const e = String(email).toLowerCase();
-            const list = read();
-            const rec = list.find((r) => r.email === e && r.book_code === bookCode && r.status === "borrowed");
-            if (!rec) return { success: false, msg: "This borrowing was not found." };
-            if (rec.due_date < isoDate(0)) {
-                return { success: false, msg: "This book is overdue. Please return it from Fines & Payments." };
+            // Fade out, then open the dashboard for the user's role
+            const app = $("app");
+            app.classList.add("hidden");
+            setTimeout(() => { window.location.href = DASHBOARDS[r.role] || DASHBOARDS.regular; }, 400);
+        } else {
+            lockout.count += 1;
+            if (lockout.count >= 5) {
+                lockout.lockedUntil = Date.now() + 30000;
+                lockout.count = 0;
             }
-            rec.status = "returned";
-            rec.returned_on = isoDate(0);
-            write(list);
-            return { success: true };
-        },
+            entryuser.classList.add("error");
+            entrypass.classList.add("error");
+            shake(entryuser);
+            shake(entrypass.parentElement);
+        }
+    } catch (e) {
+        await messagebox.showerror("Error", `An error occurred: ${e}`);
+    }
+}
+$("loginBtn").addEventListener("click", onLogin);
 
-        // Sends return requests for several books at once (the librarian confirms the return)
-        // -> { success, records } or { success: false, msg }
-        requestReturn(email, bookCodes) {
-            const e = String(email).toLowerCase();
-            const list = read();
-            const picked = [];
-            for (const code of bookCodes) {
-                const rec = list.find((r) => r.email === e && r.book_code === code && r.status === "borrowed");
-                if (!rec) return { success: false, msg: "One of the books was not found in your current borrowings." };
-                if (rec.due_date < isoDate(0)) {
-                    return { success: false, msg: `"${rec.book_title}" is overdue. Please return it from Fines & Payments.` };
-                }
-                picked.push(rec);
-            }
-            const today = isoDate(0);
-            picked.forEach((r) => { r.status = "return_requested"; r.requested_on = today; });
-            write(list);
-            return { success: true, records: picked.map((r) => ({ ...r })) };
-        },
+/* ===== Forgot password ===== */
+const DEFAULT_DESC = "Enter your Username or Email. A verification code will be sent to your registered email address.";
+let resetStep = 1;
+let resetIdentifier = null;
+let resetOtp = null;
 
-        // -> { success, due_date } or { success: false, msg }
-        borrow(email, bookCode) {
-            const e = String(email).toLowerCase();
-            const book = this.getBooks().find((b) => b.book_code === bookCode);
-            if (!book) return { success: false, msg: "Book not found." };
-            const list = read();
-            if (list.some((r) => r.email === e && r.book_code === bookCode && active(r))) {
-                return { success: false, msg: "You have already borrowed this book." };
-            }
-            if (book.available_copies < 1) return { success: false, msg: "No copies of this book are available right now." };
-            const rec = {
-                email: e,
-                book_code: bookCode,
-                book_title: book.book_title,
-                borrowed_on: isoDate(0),
-                due_date: isoDate(LOAN_DAYS),
-                status: "borrowed",
-            };
-            list.push(rec);
-            write(list);
-            return { success: true, due_date: rec.due_date };
-        },
-    };
-})();
+function openForgotPassword() {
+    resetStep = 1;
+    resetIdentifier = null;
+    resetOtp = null;
+    $("resetDesc").textContent = DEFAULT_DESC;
+    $("resetInput").value = "";
+    $("resetInput").type = "text";
+    $("resetInput").placeholder = "Username or Email";
+    $("resetAction").textContent = "Send Code";
+    $("resetAction").disabled = false;
+    $("resetOverlay").hidden = false;
+    $("resetInput").focus();
+}
+function closeForgotPassword() { $("resetOverlay").hidden = true; }
+
+async function handleNext() {
+    const input = $("resetInput");
+    const action = $("resetAction");
+
+    if (resetStep === 1) {
+        const ident = input.value.trim();
+        if (!ident) { await messagebox.showwarning("Error", "Please enter your username or email."); return; }
+
+        const { email } = await api.getEmail(ident);
+        if (!email) { await messagebox.showerror("Error", "Account not found."); return; }
+
+        resetIdentifier = ident;
+        action.disabled = true;
+        action.textContent = "Sending...";
+
+        const sent = await api.sendOtp(ident);
+        if (sent.success) {
+            $("resetDesc").textContent = `A 6-digit code has been sent to ${email.slice(0, 3)}***@${email.split("@").pop()}. `;
+            input.value = "";
+            input.placeholder = "Enter 6-digit OTP";
+            action.textContent = "Verify Code";
+            action.disabled = false;
+            resetStep = 2;
+        } else {
+            await messagebox.showerror("Error", "Failed to send OTP email. Please check internet connection or server settings.");
+            action.disabled = false;
+            action.textContent = "Send Code";
+        }
+    } else if (resetStep === 2) {
+        const entered = input.value.trim();
+        const r = await api.verifyOtp(resetIdentifier, entered);
+        if (!r.valid) { await messagebox.showerror("Error", "Invalid verification code."); return; }
+
+        resetOtp = entered;
+        $("resetDesc").textContent = "Code verified! Please enter your new password below.";
+        input.value = "";
+        input.type = "password";
+        input.placeholder = "New Password";
+        action.textContent = "Update Password";
+        resetStep = 3;
+    } else if (resetStep === 3) {
+        const newPass = input.value.trim();
+        if (newPass.length < 4) { await messagebox.showwarning("Error", "Password must be at least 4 characters."); return; }
+
+        const r = await api.updatePassword(resetIdentifier, newPass, resetOtp);
+        if (r.success) {
+            closeForgotPassword();
+            await messagebox.showinfo("Success", "Your password has been successfully reset!");
+        } else {
+            await messagebox.showerror("Error", r.msg);
+        }
+    }
+}
+
+$("forgotLink").addEventListener("click", (e) => { e.preventDefault(); openForgotPassword(); });
+$("resetAction").addEventListener("click", handleNext);
+$("resetCancel").addEventListener("click", closeForgotPassword);
+$("resetInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleNext(); });

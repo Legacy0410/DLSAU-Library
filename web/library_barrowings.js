@@ -5,7 +5,7 @@ const DEMO_MODE = false;
 const API_URL = "/api";
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "user_dashboard.html";
-const POLICIES_PAGE = ""; // optional: page opened by "View Library Policies". Leave empty to show a short message instead.
+const POLICIES_PAGE = "return_policies.html"; // optional: page opened by "View Library Policies". Leave empty to show a short message instead.
 const FINE_PER_DAY = 5; // assumption: peso fine per overdue day. Change to match your library's rule.
 const DUE_SOON_DAYS = 3; // books due within this many days get a "Due soon" tag
 
@@ -118,10 +118,13 @@ $("policiesBtn").addEventListener("click", () => {
 
 /* ===== Header (same as the dashboard): navigation, account menu, About ===== */
 const HEADER_NAV = [
+    { text: "Library Catalog", nav: "Library Catalog", page: "library_catalog.html" },
     { text: "My Borrowings", nav: "My Borrowing", page: "library_barrowings.html" },
     { text: "Fines & Payments", nav: "Fines & Payment", page: "library_payment.html" },
 ];
 const ACCOUNT_SETTINGS_PAGE = "account_setting.html";
+const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
+const RETURN_POLICIES_PAGE = "return_policies.html";
 let isLaunching = false;
 
 function goTo(page) {
@@ -136,8 +139,8 @@ const NAV_MENUS = [
     {
         label: "Library Services",
         items: [
-            { label: "Borrowing Guidelines", info: "services:guidelines" },
-            { label: "Return Policies", info: "services:returns" },
+            { label: "Borrowing Guidelines", page: BORROWING_GUIDELINES_PAGE },
+            { label: "Return Policies", page: RETURN_POLICIES_PAGE },
             { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
         ],
     },
@@ -167,6 +170,15 @@ function buildNavMenu(group) {
         if (item.href) {
             node = el("a", "nd-item", item.label);
             node.href = item.href;
+        } else if (item.page) {
+            node = el("a", "nd-item", item.label);
+            node.href = item.page;
+            node.addEventListener("click", (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+                e.preventDefault();
+                closeHeaderMenus();
+                goTo(item.page);
+            });
         } else {
             node = el("button", "nd-item", item.label);
             node.type = "button";
@@ -398,6 +410,13 @@ function iconSvg(name) {
     return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
 }
 function hydrateChrome() {
+    document.querySelectorAll("a[data-page]").forEach((a) => {
+        a.addEventListener("click", (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+            e.preventDefault();
+            goTo(a.dataset.page);
+        });
+    });
     document.querySelectorAll("[data-icon]").forEach((e) => { e.innerHTML = iconSvg(e.dataset.icon); });
     document.querySelectorAll("[data-go]").forEach((e) => {
         e.addEventListener("click", () => goTo(FOOTER_PAGES[e.dataset.go]));

@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     role            TEXT NOT NULL DEFAULT 'regular' CHECK (role IN ('admin', 'regular')),
     status          TEXT NOT NULL DEFAULT 'Active'  CHECK (status IN ('Active', 'Suspended')),
     profile_picture TEXT,
+    id_number       TEXT,  -- School ID number given at sign-up (unique when present)
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
