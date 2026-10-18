@@ -9,6 +9,14 @@ const BORROWINGS_PAGE = "library_barrowings.html";
 const PAYMENTS_PAGE = "library_payment.html";
 const ACCOUNT_PAGE = "account_setting.html";
 const PAGE_SIZE = 24;
+/* Same background images as the dashboard (shown, blurred, in the top banner) */
+const BACKGROUND_IMAGES = [
+    "images/login1pic.png",
+    "images/outside.png",
+    "images/outside3.png",
+    "images/outside2.png",
+    "images/forest.png",
+];
 
 /* Book covers: if a book record has a cover_url (or cover / image) field it is used. To load covers from
    a folder instead, set COVER_FOLDER (e.g. "images/covers/") and add <book_code>.jpg files. Books
@@ -625,7 +633,36 @@ async function init() {
     }
 }
 
-Promise.all([init(), loadProfile()]).then(() => {
+/* ===== Background cycling (same as the dashboard) ===== */
+let bgIndex = 0;
+let activeLayer = "bg";
+function setBackground(layer, src) { layer.style.backgroundImage = `url("${src}")`; }
+function rotateBackground() {
+    const next = activeLayer === "bg" ? "bgNext" : "bg";
+    setBackground($(next), BACKGROUND_IMAGES[bgIndex]);
+    $(next).style.opacity = 1;
+    $(activeLayer).style.opacity = 0;
+    activeLayer = next;
+    bgIndex = (bgIndex + 1) % BACKGROUND_IMAGES.length;
+}
+function preloadImage(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = img.onerror = () => resolve();
+        img.src = src;
+    });
+}
+
+Promise.all([
+    init(),
+    loadProfile(),
+    Promise.race([preloadImage(BACKGROUND_IMAGES[0]), new Promise((r) => setTimeout(r, 3000))]),
+]).then(() => {
+    setBackground($("bg"), BACKGROUND_IMAGES[0]);
+    $("bg").style.opacity = 1;
+    bgIndex = 1 % BACKGROUND_IMAGES.length;
+    BACKGROUND_IMAGES.slice(1).forEach(preloadImage);
+    if (BACKGROUND_IMAGES.length > 1) setInterval(rotateBackground, 10000);
     $("app").classList.remove("hidden");
     setTimeout(focusBookFromUrl, 450); // after the page has faded in
 });

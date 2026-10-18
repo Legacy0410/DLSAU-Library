@@ -68,16 +68,14 @@
             <section class="panel">
                 <!-- Hero: photo with parallax, title and search bar -->
                 <section class="hero" id="hero">
-                    <div class="hero-bg" aria-hidden="true"></div>
-                    <div class="hero-tint" aria-hidden="true"></div>
+                    <div class="bgl" id="bg"></div>
+                    <div class="bgl" id="bgNext"></div>
                     <div class="hero-inner">
-                        <nav class="breadcrumb" aria-label="Breadcrumb">
-                            <a href="user_dashboard.html" id="crumbBack">← Back to Dashboard</a>
-                            <span class="sep" aria-hidden="true">›</span>
-                            <span aria-current="page">Library Catalog</span>
-                        </nav>
-
+                        <a id="crumbBack" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                        <div class="eyebrow">BOOK CATALOG</div>
                         <h1>Library Catalog</h1>
+                        <p class="banner-sub">Search the collection, filter by category, and borrow the books you
+                            need.</p>
 
                         <div class="hero-glass">
                             <div class="searchbar">
@@ -94,6 +92,14 @@
                             </div>
                             <p class="sub" id="summary">Loading books...</p>
                         </div>
+                    </div>
+
+                    <div class="banner-quote" aria-hidden="true">
+                        <span>Find your next<br>favorite story<br>here.</span>
+                        <svg viewBox="0 0 120 12" width="110" height="12">
+                            <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
                     </div>
                 </section>
 
@@ -246,8 +252,6 @@
         </div>
     </div>
 
-    <script src="books-data.js"></script>
-    <script src="librarydb.js"></script>
     <script src="library_catalog.js"></script>
 </body>
 
