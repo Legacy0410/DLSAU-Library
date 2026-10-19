@@ -4,6 +4,7 @@ const API = {
     list: "/api/admin/users",
     add: "/api/admin/users/add",
     update: "/api/admin/users/update",
+    changePassword: "/api/admin/users/change-password",
     toggle: "/api/admin/users/toggle-status",
     remove: "/api/admin/users/delete",
     resets: "/api/admin/reset-requests",
@@ -13,6 +14,28 @@ const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "admin_dashboard.html";
 const FADE_MS = 350;
 const MIN_PASSWORD = 4;
+
+// Sidebar (same as the admin dashboard)
+const IMG_DIR = "images/";
+const FG_COLOR = [16, 49, 43, 255]; // PRIMARY #10312B
+const ICON_SIZE = 128;
+const CURRENT_PAGE = "user_management.html";
+
+const BACKGROUND_IMAGES = [
+    IMG_DIR + "outside.png",
+    IMG_DIR + "outside3.png",
+    IMG_DIR + "outside2.png",
+    IMG_DIR + "forest.png",
+];
+
+const MODULES = [
+    { text: "Books Inventory", image_file: "healtheworld.png", page: "book_inventory.html" },
+    { text: "Student Borrowing", image_file: "bookborrow1.png", page: "student_barrowing.html" },
+    { text: "User Management", image_file: "usermanagement.png", page: "user_management.html" },
+    { text: "Fine Management", image_file: "fine.png", page: "fine_management.html" },
+];
+
+const MODULE_ICON_COLOR = [11, 107, 63, 255];
 
 // ===================== STATE =====================
 let users = [];
@@ -216,6 +239,44 @@ $("userForm").addEventListener("submit", async e => {
     }
 });
 
+// ===================== CHANGE PASSWORD =====================
+const passwordModal = $("passwordModal");
+
+$("passwordBtn").addEventListener("click", () => {
+    const u = selected();
+    if (!u) return toast("Select a user first.", true);
+    $("passwordUser").textContent = `Set a new password for ${u.name} (${u.email}).`;
+    $("passwordForm").reset();
+    $("passwordError").hidden = true;
+    passwordModal.hidden = false;
+    $("newPassword").focus();
+});
+$("passwordCancel").addEventListener("click", () => { passwordModal.hidden = true; });
+passwordModal.addEventListener("mousedown", e => { if (e.target === passwordModal) passwordModal.hidden = true; });
+
+$("passwordForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const err = $("passwordError");
+    err.hidden = true;
+    const u = selected();
+    if (!u) { passwordModal.hidden = true; return; }
+
+    const pw = $("newPassword").value;
+    if (pw.length < MIN_PASSWORD) return showError(err, `Password must be at least ${MIN_PASSWORD} characters.`);
+    if (pw !== $("confirmPassword").value) return showError(err, "The passwords do not match.");
+
+    $("passwordSubmit").disabled = true;
+    try {
+        await api(API.changePassword, { user_id: u.id, password: pw });
+        passwordModal.hidden = true;
+        toast(`Password updated for ${u.name}.`);
+    } catch (ex) {
+        showError(err, ex.message);
+    } finally {
+        $("passwordSubmit").disabled = false;
+    }
+});
+
 // ===================== TOGGLE STATUS =====================
 $("toggleBtn").addEventListener("click", async () => {
     const u = selected();
@@ -334,15 +395,209 @@ document.addEventListener("keydown", e => {
         userModal.hidden = true;
         confirmModal.hidden = true;
         resetsModal.hidden = true;
+        passwordModal.hidden = true;
     }
 });
 
 // ===================== NAVIGATION =====================
-$("closeBtn").addEventListener("click", () => {
-    document.body.classList.add("fade-out");
-    setTimeout(() => { window.location.href = DASHBOARD_PAGE; }, FADE_MS);
+$("closeBtn").addEventListener("click", e => {
+    e.preventDefault();
+    fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; });
 });
-window.addEventListener("pageshow", () => document.body.classList.remove("fade-out"));
+window.addEventListener("pageshow", () => {
+    document.body.classList.remove("fade-out");
+    isLaunching = false;
+});
+
+// ===================== SIDEBAR =====================
+function fadeOutThen(callback) {
+    document.body.classList.add("fade-out");
+    setTimeout(callback, FADE_MS);
+}
+
+$("headerDate").textContent = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+});
+
+function setAdminName(name) {
+    const initial = (name.trim() || "A")[0].toUpperCase();
+    $("sideName").textContent = name;
+    $("sideAvatar").textContent = initial;
+}
+
+async function loadAdminName() {
+    try {
+        const res = await fetch("/api/student/info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: "{}",
+        });
+        const info = await res.json();
+        if (info && info.name) setAdminName(info.name);
+    } catch (e) {
+        // server unreachable: keep the default name
+    }
+}
+
+$("signoutBtn").addEventListener("click", async () => {
+    try {
+        await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: "{}",
+        });
+    } catch (e) { /* leave anyway */ }
+    fadeOutThen(() => { window.location.href = LOGIN_PAGE; });
+});
+
+// ----- Background cycling -----
+const bgLayers = [$("bgA"), $("bgB")];
+let currentBgIndex = 0;
+let activeLayer = 0;
+
+function cycleBackground() {
+    if (!document.hidden) {
+        const imgPath = BACKGROUND_IMAGES[currentBgIndex];
+        const probe = new Image();
+        probe.onload = () => {
+            const next = 1 - activeLayer;
+            bgLayers[next].style.backgroundImage = `url("${imgPath}")`;
+            bgLayers[next].classList.add("active");
+            bgLayers[activeLayer].classList.remove("active");
+            activeLayer = next;
+        };
+        probe.src = imgPath; // if the file is missing, the current background stays
+        currentBgIndex = (currentBgIndex + 1) % BACKGROUND_IMAGES.length;
+    }
+    if (BACKGROUND_IMAGES.length > 1) {
+        setTimeout(cycleBackground, 10000);
+    }
+}
+
+// ----- Sidebar module icons -----
+function cornerBackgroundColor(px, w, h) {
+    const at = (x, y) => { const i = (y * w + x) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+    const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+    return [0, 1, 2].map(k => corners.reduce((s, c) => s + c[k], 0) / 4);
+}
+
+// Resolves to a <canvas> with the recolored icon, or null if unusable
+function processIcon(path, size, fg = FG_COLOR) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const w = size, h = size;
+                const src = document.createElement("canvas");
+                src.width = w; src.height = h;
+                const sctx = src.getContext("2d", { willReadFrequently: true });
+                sctx.drawImage(img, 0, 0, w, h);
+                const data = sctx.getImageData(0, 0, w, h).data;
+
+                let minAlpha = 255;
+                for (let y = 0; y < h; y += 4) {
+                    for (let x = 0; x < w; x += 4) {
+                        minAlpha = Math.min(minAlpha, data[(y * w + x) * 4 + 3]);
+                    }
+                }
+                const hasRealAlpha = minAlpha < 250;
+
+                const out = document.createElement("canvas");
+                out.width = w; out.height = h;
+                const octx = out.getContext("2d");
+                const outData = octx.createImageData(w, h);
+                const o = outData.data;
+                let foregroundCount = 0;
+                const total = w * h;
+
+                if (hasRealAlpha) {
+                    for (let i = 0; i < total; i++) {
+                        const a = data[i * 4 + 3];
+                        if (a > 10) foregroundCount++;
+                        o[i * 4] = fg[0]; o[i * 4 + 1] = fg[1];
+                        o[i * 4 + 2] = fg[2]; o[i * 4 + 3] = a;
+                    }
+                } else {
+                    const [bgR, bgG, bgB] = cornerBackgroundColor(data, w, h);
+                    const tolerance = 60;
+                    for (let i = 0; i < total; i++) {
+                        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+                        const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+                        if (dist <= tolerance) {
+                            o[i * 4 + 3] = 0;
+                        } else {
+                            const edgeAlpha = Math.min(255, Math.floor(((dist - tolerance) / 30) * 255));
+                            if (edgeAlpha > 10) foregroundCount++;
+                            o[i * 4] = fg[0]; o[i * 4 + 1] = fg[1];
+                            o[i * 4 + 2] = fg[2]; o[i * 4 + 3] = edgeAlpha;
+                        }
+                    }
+                }
+
+                if (foregroundCount / total > 0.65) { resolve(null); return; }
+                octx.putImageData(outData, 0, 0);
+                resolve(out);
+            } catch (e) {
+                resolve(null);
+            }
+        };
+        img.onerror = () => resolve(null);
+        img.src = path;
+    });
+}
+
+function fallbackIcon(labelText, size, fg = FG_COLOR) {
+    const c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    const ctx = c.getContext("2d");
+    const color = `rgba(${fg[0]}, ${fg[1]}, ${fg[2]}, 1)`;
+    const pad = Math.floor(size * 0.12);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(3, size * 0.054);
+    ctx.beginPath();
+    ctx.ellipse(size / 2, size / 2, size / 2 - pad, size / 2 - pad, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    const letter = (labelText.trim() || "?")[0].toUpperCase();
+    ctx.fillStyle = color;
+    ctx.font = `bold ${Math.floor(size * 0.4)}px "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(letter, size / 2, size / 2 + 1);
+    return c;
+}
+
+let isLaunching = false;
+function onModuleClick(module) {
+    if (module.page === CURRENT_PAGE || isLaunching) return;
+    isLaunching = true;
+    fadeOutThen(() => { window.location.href = module.page; });
+}
+
+async function renderSidebarModules() {
+    const sideModules = $("sideModules");
+    for (const config of MODULES) {
+        const isCurrent = config.page === CURRENT_PAGE;
+        // the active item is drawn in white to match the green highlight
+        const color = isCurrent ? [255, 255, 255, 255] : MODULE_ICON_COLOR;
+        let icon = await processIcon(IMG_DIR + config.image_file, ICON_SIZE, color);
+        if (!icon) icon = fallbackIcon(config.text, ICON_SIZE, color);
+
+        const navItem = document.createElement("button");
+        navItem.type = "button";
+        navItem.className = "nav-item" + (isCurrent ? " active" : "");
+        const navText = document.createElement("span");
+        navText.textContent = config.text;
+        navItem.append(icon, navText);
+        navItem.addEventListener("click", () => onModuleClick(config));
+        sideModules.appendChild(navItem);
+    }
+}
+
+loadAdminName();
+cycleBackground();
+renderSidebarModules();
 
 // ===================== INIT =====================
 loadUsers();

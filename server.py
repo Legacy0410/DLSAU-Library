@@ -997,6 +997,28 @@ def admin_update_user():
         return jsonify(success=False, msg=str(e))
 
 
+@app.post("/api/admin/users/change-password")
+@admin_required
+def admin_change_password():
+    d = body()
+    uid = d.get("user_id")
+    pw = str(d.get("password", "") or "")
+    if not isinstance(uid, int) or isinstance(uid, bool):
+        return jsonify(success=False, msg="user_id is required.")
+    if not (MIN_PASSWORD <= len(pw) <= 128):
+        return jsonify(success=False, msg=f"Password must be at least {MIN_PASSWORD} characters.")
+    db = get_db()
+    try:
+        with tx(db):
+            if db.execute("SELECT 1 FROM users WHERE id = ?", (uid,)).fetchone() is None:
+                raise Fail("User not found.")
+            db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                       (generate_password_hash(pw), uid))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
 @app.post("/api/admin/users/toggle-status")
 @admin_required
 def admin_toggle_user():
