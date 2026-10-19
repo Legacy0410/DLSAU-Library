@@ -71,7 +71,11 @@
                     <div class="bgl" id="bg"></div>
                     <div class="bgl" id="bgNext"></div>
                     <div class="hero-inner">
-                        <a id="crumbBack" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                        <nav class="crumbs" aria-label="Breadcrumb">
+                            <a id="crumbBack" href="user_dashboard.html">← Back to Dashboard</a>
+                            <span class="sep" aria-hidden="true">›</span>
+                            <span aria-current="page">Library Catalog</span>
+                        </nav>
                         <div class="eyebrow">BOOK CATALOG</div>
                         <h1>Library Catalog</h1>
                         <p class="banner-sub">Search the collection, filter by category, and borrow the books you
@@ -212,6 +216,65 @@
                         <div id="results" class="results"></div>
                     </div>
                 </div>
+
+                <footer class="site-footer">
+                    <div class="sf-main">
+                        <div class="sf-brand">
+                            <div class="sf-brand-row">
+                                <img src="images/dlsau_logo.png" alt="" width="48" height="48"
+                                    onerror="this.style.display='none'">
+                                <div>
+                                    <div class="sf-title">University Library</div>
+                                    <div class="sf-sub">De La Salle Araneta University</div>
+                                </div>
+                            </div>
+                            <p>Discover knowledge. Inspire possibilities.</p>
+                            <p>Your digital gateway to books, learning, and discovery.</p>
+                        </div>
+
+                        <nav class="sf-col sf-explore" aria-label="Explore">
+                            <h3>Explore</h3>
+                            <button type="button" data-go="Library Catalog">Library Catalog</button>
+                            <button type="button" data-go="My Borrowings">My Borrowing</button>
+                            <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
+                            <button type="button" data-go="Account Settings">Account Settings</button>
+                        </nav>
+
+                        <nav class="sf-col sf-about" aria-label="About">
+                            <h3>About</h3>
+                            <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                            <button type="button" data-info="about:hours">Service Hours</button>
+                            <button type="button" data-info="about:contact">Contact Us</button>
+                            <button type="button" data-info="about:developers">Meet the Developers</button>
+                        </nav>
+
+                        <nav class="sf-col sf-services" aria-label="Library services">
+                            <h3>Library Services</h3>
+                            <a href="borrowing_guidelines.html" data-page="borrowing_guidelines.html">Borrowing
+                                Guidelines</a>
+                            <button type="button" data-info="services:returns">Return Policies</button>
+                            <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                        </nav>
+
+                        <div class="sf-col sf-visit">
+                            <h3>Visit Us</h3>
+                            <ul>
+                                <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                                <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                                <li><span data-icon="mail"></span><a
+                                        href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="sf-bar">
+                        <div class="sf-bar-inner">
+                            <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                            <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                                data-icon="arrowUp"></button>
+                        </div>
+                    </div>
+                </footer>
             </section>
         </main>
     </div>
@@ -239,15 +302,15 @@
         </div>
     </div>
 
-    <!-- About dialog (opened from the header's About item) -->
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
     <div class="overlay" id="aboutOverlay" hidden>
-        <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
             <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
                 onerror="this.style.display='none'">
             <h2 id="aboutTitle">University Library</h2>
             <p class="about-sub">De La Salle Araneta University</p>
-            <p>Your library portal for browsing the catalog, borrowing and returning books, keeping track of due dates,
-                and paying fines, all in one place.</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
             <button class="primary" id="aboutClose" type="button">Close</button>
         </div>
     </div>
