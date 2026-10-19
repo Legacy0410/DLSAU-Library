@@ -1,7 +1,7 @@
 // ===================== CONFIG =====================
 const IMG_DIR = "images/";
 const FG_COLOR = [16, 49, 43, 255]; // PRIMARY #10312B
-const ICON_SIZE = 56;
+const ICON_SIZE = 128; // drawn at 128px so the large card icons stay sharp
 
 const BACKGROUND_IMAGES = [
     IMG_DIR + "outside.png",
@@ -17,39 +17,13 @@ const MODULES = [
     { text: "Fine Management", image_file: "fine.png", page: "fine_management.html", desc: "Track overdue books and process student penalty fees." },
 ];
 
-// Card colors and decorative shapes (one theme per card, in order)
+// Icon colors (one theme per card, in order)
 const THEMES = [
-    { name: "teal", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", c: ["#BFE3D3", "#8CCBB1", "#DDF0E7"], art: "circles" },
-    { name: "amber", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", c: ["#CBE6D0", "#9BCFA7", "#E4F2E7"], art: "blocks" },
-    { name: "rose", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", c: ["#BCDDD8", "#86C0B8", "#DCEEEB"], art: "arches" },
-    { name: "blue", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", c: ["#D3E8C4", "#A8D08D", "#E8F3DE"], art: "blocks" },
+    { name: "teal", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", tile: "#D6EBDD", blob: "rgba(150, 200, 170, 0.35)" },
+    { name: "amber", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", tile: "#D2E8E3", blob: "rgba(120, 190, 170, 0.30)" },
+    { name: "rose", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", tile: "#F4E6CE", blob: "rgba(235, 215, 170, 0.45)" },
+    { name: "blue", icon: [11, 107, 63, 255], glow: "rgba(11, 107, 63, 0.30)", tile: "#D7ECCB", blob: "rgba(170, 215, 150, 0.40)" },
 ];
-
-function artSVG(theme, uid) {
-    const [c1, c2, c3] = theme.c;
-    const pat = `<pattern id="p${uid}" width="14" height="14" patternUnits="userSpaceOnUse">
-      <path d="M0 14 Q7 -2 14 14" fill="none" stroke="rgba(16,49,43,0.14)" stroke-width="1.4"/></pattern>`;
-    const shapes = {
-        blocks: `
-      <rect x="62" y="0" width="52" height="78" fill="${c1}"/><rect x="62" y="0" width="52" height="78" fill="url(#p${uid})"/>
-      <path d="M114 30 L150 56 L150 150 L114 150Z" fill="${c2}"/><path d="M114 30 L150 56 L150 150 L114 150Z" fill="url(#p${uid})"/>
-      <rect x="114" y="112" width="36" height="38" fill="${c3}"/><rect x="114" y="112" width="36" height="38" fill="url(#p${uid})"/>
-      <circle cx="82" cy="118" r="30" fill="${c2}"/><circle cx="82" cy="118" r="30" fill="url(#p${uid})"/>`,
-        arches: `
-      <path d="M18 150 L18 104 L74 60 L74 150Z" fill="${c1}"/>
-      <path d="M74 150 L74 26 Q74 2 98 2 L128 2 Q150 2 150 26 L150 150Z" fill="${c1}" opacity="0.9"/>
-      <path d="M74 150 L74 26 Q74 2 98 2 L128 2 Q150 2 150 26 L150 150Z" fill="url(#p${uid})"/>
-      <rect x="112" y="92" width="38" height="58" fill="${c3}" opacity="0.65"/>
-      <circle cx="52" cy="124" r="27" fill="${c3}"/><circle cx="52" cy="124" r="27" fill="url(#p${uid})"/>`,
-        circles: `
-      <circle cx="112" cy="84" r="24" fill="${c2}"/>
-      <rect x="62" y="48" width="56" height="64" rx="4" fill="${c2}" transform="rotate(-8 90 80)"/>
-      <circle cx="58" cy="124" r="30" fill="${c1}"/><circle cx="58" cy="124" r="30" fill="url(#p${uid})"/>
-      <circle cx="108" cy="130" r="26" fill="none" stroke="${c3}" stroke-width="12" opacity="0.8"/>
-      <circle cx="136" cy="102" r="14" fill="${c3}" opacity="0.7"/>`,
-    };
-    return `<svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${pat}</defs>${shapes[theme.art]}</svg>`;
-}
 
 const LOGIN_PAGE = "login.html";
 const FADE_MS = 350;
@@ -63,8 +37,20 @@ let greetingPrefix = "Good morning,";
     else if (hour < 17) greeting = "Good afternoon,";
     else greeting = "Good evening,";
     greetingPrefix = greeting;
-    document.getElementById("greeting").textContent = `${greeting} Administrator.`;
+    document.getElementById("greetingPrefix").textContent = greeting;
 })();
+
+// ===================== TOP BAR DATE =====================
+document.getElementById("headerDate").textContent = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+});
+
+// Shows the admin's name in the sidebar card
+function setAdminName(name) {
+    const initial = (name.trim() || "A")[0].toUpperCase();
+    document.getElementById("sideName").textContent = name;
+    document.getElementById("sideAvatar").textContent = initial;
+}
 
 // ===================== SERVER CONNECTION =====================
 function apiPost(url, data = {}) {
@@ -86,7 +72,8 @@ async function checkAdminSession() {
         }
         const info = await (await apiPost("/api/student/info")).json();
         if (info && info.name) {
-            document.getElementById("greeting").textContent = `${greetingPrefix} ${info.name}.`;
+            document.getElementById("greetingName").textContent = `${info.name}!`;
+            setAdminName(info.name);
         }
     } catch (e) {
         // server unreachable: leave the page as it is
@@ -104,7 +91,7 @@ function fadeOutThen(callback) {
 window.addEventListener("pageshow", (e) => {
     document.body.classList.remove("fade-out");
     isLaunching = false;
-    if (e.persisted) checkAdminSession();
+    if (e.persisted) { checkAdminSession(); loadDashboardData(); }
 });
 
 // ===================== HEADER BUTTONS =====================
@@ -113,11 +100,7 @@ document.getElementById("signoutBtn").addEventListener("click", async () => {
     fadeOutThen(() => { window.location.href = LOGIN_PAGE; });
 });
 
-document.getElementById("exitBtn").addEventListener("click", () => {
-    window.close();
-    // If the browser blocks window.close(), fall back to the login page
-    setTimeout(() => { window.location.href = LOGIN_PAGE; }, 150);
-});
+document.getElementById("reminderBtn").addEventListener("click", () => onBoxClick(MODULES[3]));
 
 // ===================== BACKGROUND CYCLING =====================
 const bgLayers = [document.getElementById("bgA"), document.getElementById("bgB")];
@@ -232,7 +215,7 @@ function fallbackIcon(labelText, size, fg = FG_COLOR) {
     const color = `rgba(${fg[0]}, ${fg[1]}, ${fg[2]}, 1)`;
     const pad = Math.floor(size * 0.12);
     ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = Math.max(3, size * 0.054);
     ctx.beginPath();
     ctx.ellipse(size / 2, size / 2, size / 2 - pad, size / 2 - pad, 0, 0, Math.PI * 2);
     ctx.stroke();
@@ -248,6 +231,7 @@ function fallbackIcon(labelText, size, fg = FG_COLOR) {
 // ===================== UI RENDERING =====================
 async function renderModules() {
     const grid = document.getElementById("moduleGrid");
+    const sideModules = document.getElementById("sideModules");
 
     for (const [index, config] of MODULES.entries()) {
         const theme = THEMES[index % THEMES.length];
@@ -255,6 +239,8 @@ async function renderModules() {
         card.className = "card" + (theme.featured ? " featured" : "");
         card.style.setProperty("--i", index);
         card.style.setProperty("--glow", theme.glow);
+        card.style.setProperty("--tile", theme.tile);
+        card.style.setProperty("--blob", theme.blob);
         card.tabIndex = 0;
         card.setAttribute("role", "button");
 
@@ -274,11 +260,7 @@ async function renderModules() {
         arrow.className = "card-arrow";
         arrow.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 
-        const art = document.createElement("div");
-        art.className = "card-art";
-        art.innerHTML = artSVG(theme, index);
-
-        card.append(art, icon, title, desc, arrow);
+        card.append(icon, title, desc, arrow);
 
         card.addEventListener("click", () => onBoxClick(config));
         card.addEventListener("keydown", e => {
@@ -286,7 +268,155 @@ async function renderModules() {
         });
 
         grid.appendChild(card);
+
+        // Matching sidebar link
+        const navItem = document.createElement("button");
+        navItem.type = "button";
+        navItem.className = "nav-item";
+        const navIcon = icon.cloneNode(true);
+        navIcon.getContext("2d").drawImage(icon, 0, 0);
+        navIcon.classList.remove("card-icon");
+        const navText = document.createElement("span");
+        navText.textContent = config.text;
+        navItem.append(navIcon, navText);
+        navItem.addEventListener("click", () => onBoxClick(config));
+        sideModules.appendChild(navItem);
     }
 }
 
 renderModules();
+
+// ===================== DASHBOARD DATA & CHARTS =====================
+const fmt = n => Number(n).toLocaleString("en-US");
+const peso = n => "\u20B1" + fmt(n);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+async function fetchJson(url) {
+    const res = await apiPost(url);
+    if (!res.ok) throw new Error(url);
+    return res.json();
+}
+
+async function loadDashboardData() {
+    try {
+        const [books, bor, usr, fin] = await Promise.all([
+            fetchJson("/api/books"),
+            fetchJson("/api/admin/borrowings"),
+            fetchJson("/api/admin/users"),
+            fetchJson("/api/admin/fines"),
+        ]);
+        const loans = bor.borrowings || [];
+        const students = (usr.users || []).filter(u => u.role === "regular");
+        const fines = fin.fines || [];
+        renderStats(books, loans, students);
+        renderCategoryChart(books);
+        renderLoanChart(books);
+        renderMonthlyChart(loans);
+        renderSummary(books, loans, students, fines);
+    } catch (e) {
+        ["chartCategory", "chartLoans", "chartMonthly", "summaryList"].forEach(id => {
+            document.getElementById(id).innerHTML = '<div class="chart-empty">Could not load the data.</div>';
+        });
+    }
+}
+
+function renderStats(books, loans, students) {
+    const active = loans.filter(l => l.status === "borrowed" || l.status === "return_requested").length;
+    document.getElementById("statBooks").textContent = fmt(books.length);
+    document.getElementById("statLoans").textContent = fmt(active);
+    document.getElementById("statOverdue").textContent = fmt(loans.filter(l => l.overdue).length);
+    document.getElementById("statStudents").textContent = fmt(students.length);
+}
+
+// Horizontal bars: titles per category (top 4)
+function renderCategoryChart(books) {
+    const box = document.getElementById("chartCategory");
+    const counts = {};
+    books.forEach(b => { const k = b.category || "Uncategorized"; counts[k] = (counts[k] || 0) + 1; });
+    const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    if (!rows.length) { box.innerHTML = '<div class="chart-empty">No books yet.</div>'; return; }
+    const max = rows[0][1];
+    box.innerHTML = rows.map(([name, n]) => `
+        <div class="hbar">
+            <span class="hbar-label" title="${esc(name)}">${esc(name)}</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${(n / max) * 100}%"></div></div>
+            <span class="hbar-val">${fmt(n)}</span>
+        </div>`).join("");
+}
+
+// Doughnut: copies on loan vs available
+function renderLoanChart(books) {
+    const box = document.getElementById("chartLoans");
+    const totalCopies = books.reduce((s, b) => s + b.total_copies, 0);
+    const availCopies = books.reduce((s, b) => s + b.available_copies, 0);
+    const segs = [
+        { name: "On loan", color: "#0E5A3E", n: Math.max(0, totalCopies - availCopies) },
+        { name: "Available", color: "#9CCDB5", n: availCopies },
+    ];
+    const total = segs.reduce((s, x) => s + x.n, 0);
+    if (!total) { box.innerHTML = '<div class="chart-empty">No books yet.</div>'; return; }
+    let offset = 0;
+    const rings = segs.filter(s => s.n > 0).map(s => {
+        const pct = (s.n / total) * 100;
+        const ring = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${s.color}" stroke-width="5.5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-offset}"/>`;
+        offset += pct;
+        return ring;
+    }).join("");
+    box.innerHTML = `
+        <div class="donut-wrap">
+            <div class="donut">
+                <svg viewBox="0 0 42 42" aria-hidden="true">
+                    <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EAF4EF" stroke-width="5.5"/>${rings}
+                </svg>
+                <div class="donut-center"><strong>${fmt(total)}</strong><span>Total Copies</span></div>
+            </div>
+            <div class="legend">${segs.map(s => `<div><i style="background:${s.color}"></i>${s.name}<b>${fmt(s.n)}</b></div>`).join("")}</div>
+        </div>`;
+}
+
+// Vertical bars: borrowings per month for the last 6 months
+function renderMonthlyChart(loans) {
+    const box = document.getElementById("chartMonthly");
+    const months = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+        months.push({ key, label: d.toLocaleDateString("en-US", { month: "short" }), n: 0 });
+    }
+    loans.forEach(l => {
+        const m = months.find(x => x.key === String(l.borrowed_on).slice(0, 7));
+        if (m) m.n++;
+    });
+    const max = Math.max(...months.map(m => m.n));
+    if (!max) { box.innerHTML = '<div class="chart-empty">No borrowings in the last 6 months.</div>'; return; }
+    box.innerHTML = '<div class="vbars">' + months.map(m => `
+        <div class="vbar">
+            <span class="vbar-val">${fmt(m.n)}</span>
+            <div class="vbar-col" style="height:${(m.n / max) * 130}px"></div>
+            <span class="vbar-label">${m.label}</span>
+        </div>`).join("") + "</div>";
+}
+
+// Summary rows: copies, pending returns, fines, students
+function renderSummary(books, loans, students, fines) {
+    const box = document.getElementById("summaryList");
+    const totalCopies = books.reduce((s, b) => s + b.total_copies, 0);
+    const availCopies = books.reduce((s, b) => s + b.available_copies, 0);
+    const pending = loans.filter(l => l.status === "return_requested").length;
+    const unpaid = fines.filter(f => f.status === "unpaid");
+    const unpaidSum = unpaid.reduce((s, f) => s + f.amount, 0);
+    const paidSum = fines.filter(f => f.status === "paid").reduce((s, f) => s + f.amount, 0);
+    const activeStudents = students.filter(u => u.status === "Active").length;
+    const pct = totalCopies ? (availCopies / totalCopies) * 100 : 0;
+    box.innerHTML = `
+        <div class="sum-row"><span>Copies available</span><b>${fmt(availCopies)} / ${fmt(totalCopies)}</b></div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+        <div class="sum-row"><span>Copies on loan</span><b>${fmt(totalCopies - availCopies)}</b></div>
+        <div class="sum-row${pending ? " warn" : ""}"><span>Pending return requests</span><b>${fmt(pending)}</b></div>
+        <div class="sum-row${unpaidSum ? " warn" : ""}"><span>Unpaid fines (${fmt(unpaid.length)})</span><b>${peso(unpaidSum)}</b></div>
+        <div class="sum-row"><span>Fines paid</span><b>${peso(paidSum)}</b></div>
+        <div class="sum-row"><span>Active students</span><b>${fmt(activeStudents)} / ${fmt(students.length)}</b></div>`;
+}
+
+loadDashboardData();
