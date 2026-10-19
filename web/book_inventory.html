@@ -124,38 +124,69 @@
                 <!-- RIGHT: record data editor -->
                 <aside class="editor">
                     <div class="editor-title">RECORD DATA EDITOR</div>
+                    <div class="editor-note"><svg class="lock-icon" width="12" height="12" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <rect x="4" y="11" width="16" height="10" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>Locked fields come from the catalog and can't be edited here.</div>
 
                     <div class="editor-body">
                         <div class="cover" id="cover">
-                            <div class="cover-text" id="coverText">Book Cover<br>(Click a book to load)</div>
+                            <div class="cover-text" id="coverText"><svg class="cover-icon" width="34" height="34"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                                </svg><strong>No book selected</strong><br>Choose a book from the list to view or edit
+                                its details.</div>
                             <img id="coverImg" alt="Book cover" hidden>
                         </div>
 
-                        <label class="field-label" for="fCode">Book Code (Reference Locked)</label>
+                        <div class="field-group-title">Book Info</div>
+                        <label class="field-label" for="fCode"><svg class="lock-icon" width="12" height="12"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>Book Code</label>
                         <input class="input locked" id="fCode" type="text" readonly>
 
-                        <label class="field-label" for="fAuthor">Author Name (Reference Locked)</label>
-                        <input class="input locked" id="fAuthor" type="text" readonly>
+                        <label class="field-label" for="fAuthor">Author Name</label>
+                        <input class="input" id="fAuthor" type="text" maxlength="200" autocomplete="off" disabled>
 
-                        <label class="field-label" for="fTitle">Book Title (Reference Locked)</label>
-                        <input class="input locked" id="fTitle" type="text" readonly>
+                        <label class="field-label" for="fTitle">Book Title</label>
+                        <input class="input" id="fTitle" type="text" maxlength="300" autocomplete="off" disabled>
 
-                        <label class="field-label" for="fCategory">Category / Genre (Reference Locked)</label>
-                        <input class="input locked" id="fCategory" type="text" readonly>
+                        <label class="field-label" for="fCategory">Category / Genre</label>
+                        <input class="input" id="fCategory" type="text" maxlength="100" autocomplete="off" disabled>
 
-                        <label class="field-label" for="fYear">Publication Year (Reference Locked)</label>
-                        <input class="input locked" id="fYear" type="text" readonly>
+                        <label class="field-label" for="fYear">Publication Year</label>
+                        <input class="input" id="fYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+                            disabled>
 
-                        <label class="field-label" for="fTotal">Total Copies (Reference Locked)</label>
-                        <input class="input locked" id="fTotal" type="text" readonly>
+                        <div class="field-group-title">Copies</div>
+                        <label class="field-label" for="fTotal">Total Copies</label>
+                        <input class="input" id="fTotal" type="number" min="1" max="1000" step="1" disabled>
 
-                        <label class="field-label" for="fAvail">Available Copies (Reference Locked)</label>
+                        <label class="field-label" for="fAvail"><svg class="lock-icon" width="12" height="12"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>Available Copies</label>
                         <input class="input locked" id="fAvail" type="text" readonly>
+                        <small class="field-hint">Available copies update automatically when you change the
+                            total.</small>
                     </div>
 
                     <div class="editor-actions">
+                        <button class="btn btn-primary btn-save" id="saveBtn" type="button" disabled>SAVE
+                            CHANGES</button>
                         <button class="btn btn-primary" id="addBtn" type="button">+ ADD BOOK</button>
-                        <button class="btn btn-danger" id="removeBtn" type="button" disabled>REMOVE BOOK</button>
+                        <span class="btn-wrap" id="removeWrap" title="Select a book first">
+                            <button class="btn btn-danger" id="removeBtn" type="button" disabled>REMOVE BOOK</button>
+                        </span>
                     </div>
                 </aside>
 

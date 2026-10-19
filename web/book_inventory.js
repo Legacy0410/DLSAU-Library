@@ -4,6 +4,7 @@ const API = {
     list: "/api/books",
     add: "/api/admin/books/add",
     remove: "/api/admin/books/remove",
+    update: "/api/admin/books/update",
 };
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "admin_dashboard.html";
@@ -20,6 +21,14 @@ const emptyState = $("emptyState");
 const searchInput = $("searchInput");
 const columnSelect = $("columnSelect");
 const removeBtn = $("removeBtn");
+const removeWrap = $("removeWrap");
+const saveBtn = $("saveBtn");
+
+// Editor fields the librarian can change (Book Code and Available Copies stay locked)
+const EDIT_IDS = ["fAuthor", "fTitle", "fCategory", "fYear", "fTotal"];
+
+// Placeholder shown in the cover box when no book is selected
+const EMPTY_COVER_HTML = '<svg class="cover-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg><strong>No book selected</strong><br>Choose a book from the list to view or edit its details.';
 
 // ===================== HELPERS =====================
 function normalize(b) {
@@ -125,6 +134,7 @@ function selectBook(code) {
     const b = books.find(x => x.book_code === code);
     if (!b) return;
 
+    EDIT_IDS.forEach(id => { $(id).disabled = false; });
     $("fCode").value = b.book_code;
     $("fAuthor").value = b.author;
     $("fTitle").value = b.title;
@@ -145,17 +155,91 @@ function selectBook(code) {
     }
 
     removeBtn.disabled = false;
+    removeWrap.title = "";
+    updateSaveState();
     render();
 }
 
 function clearEditor() {
     selectedCode = null;
     ["fCode", "fAuthor", "fTitle", "fCategory", "fYear", "fTotal", "fAvail"].forEach(id => { $(id).value = ""; });
+    EDIT_IDS.forEach(id => { $(id).disabled = true; });
     $("coverImg").hidden = true;
     $("coverText").hidden = false;
-    $("coverText").innerHTML = "Book Cover<br>(Click a book to load)";
+    $("coverText").innerHTML = EMPTY_COVER_HTML;
+    saveBtn.disabled = true;
     removeBtn.disabled = true;
+    removeWrap.title = "Select a book first";
 }
+
+// ----- editing the selected book -----
+// Values currently typed in the editor, in the same shape as the book object
+function editorValues() {
+    return {
+        author: $("fAuthor").value.trim(),
+        title: $("fTitle").value.trim(),
+        category: $("fCategory").value.trim(),
+        year: $("fYear").value.trim(),
+        total: $("fTotal").value.trim(),
+    };
+}
+
+// The Save button is only active when something was actually changed
+function updateSaveState() {
+    const b = books.find(x => x.book_code === selectedCode);
+    if (!b) { saveBtn.disabled = true; return; }
+    const v = editorValues();
+    saveBtn.disabled = v.author === String(b.author) && v.title === String(b.title) &&
+        v.category === String(b.category) && v.year === String(b.year) && v.total === String(b.total_copies);
+}
+
+// Copies out on loan stay out, so the available count follows the new total
+function previewAvailable() {
+    const b = books.find(x => x.book_code === selectedCode);
+    const total = parseInt($("fTotal").value, 10);
+    if (!b || !Number.isInteger(total)) return;
+    $("fAvail").value = total - (b.total_copies - b.available_copies);
+}
+
+EDIT_IDS.forEach(id => {
+    $(id).addEventListener("input", () => { if (id === "fTotal") previewAvailable(); updateSaveState(); });
+    $(id).addEventListener("keydown", e => { if (e.key === "Enter" && !saveBtn.disabled) saveBtn.click(); });
+});
+
+saveBtn.addEventListener("click", async () => {
+    const b = books.find(x => x.book_code === selectedCode);
+    if (!b) return;
+    const v = editorValues();
+    const total = Number(v.total);
+    const year = parseInt(v.year, 10);
+    const maxYear = new Date().getFullYear() + 1;
+    const out = b.total_copies - b.available_copies;
+
+    let problem = "";
+    if (!v.author || !v.title || !v.category) problem = "Please fill in all fields.";
+    else if (!/^\d{4}$/.test(v.year) || year < 1000 || year > maxYear) problem = `Enter a valid publication year (1000\u2013${maxYear}).`;
+    else if (!Number.isInteger(total) || total < 1 || total > 1000) problem = "Total copies must be a whole number from 1 to 1000.";
+    else if (total < out) problem = `Total copies cannot be less than the ${out} cop${out === 1 ? "y" : "ies"} currently borrowed.`;
+    if (problem) { toast(problem, true); return; }
+
+    saveBtn.disabled = true;
+    try {
+        await api(API.update, {
+            book_code: b.book_code,
+            author_name: v.author,
+            book_title: v.title,
+            category: v.category,
+            publication_year: v.year,
+            total_copies: total,
+        });
+        await loadBooks();
+        selectBook(b.book_code);
+        toast("Changes saved.");
+    } catch (ex) {
+        toast(ex.message, true);
+        updateSaveState();
+    }
+});
 
 // ===================== SEARCH / REFRESH =====================
 searchInput.addEventListener("input", render);

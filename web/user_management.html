@@ -160,7 +160,6 @@
                                 <th>Username</th>
                                 <th>Student ID</th>
                                 <th>Email</th>
-                                <th>Program / Year</th>
                                 <th>Role</th>
                                 <th>Status</th>
                             </tr>
@@ -174,8 +173,6 @@
                     <button class="btn btn-pill btn-dark" id="editBtn" type="button">Edit Selected</button>
                     <button class="btn btn-pill btn-red" id="deleteBtn" type="button">Delete Selected</button>
                     <button class="btn btn-pill btn-dark" id="toggleBtn" type="button">Toggle Status</button>
-                    <button class="btn btn-pill btn-dark" id="passwordBtn" type="button">Change Password</button>
-                    <button class="btn btn-pill btn-grey" id="refreshBtn" type="button">Refresh</button>
                 </div>
             </section>
         </main>
@@ -200,6 +197,11 @@
 
                 <label class="field-label" for="uPassword" id="uPasswordLabel">Password</label>
                 <input class="input" id="uPassword" type="password" autocomplete="new-password">
+
+                <div id="uConfirmGroup" hidden>
+                    <label class="field-label" for="uConfirmPassword">Confirm New Password</label>
+                    <input class="input" id="uConfirmPassword" type="password" autocomplete="new-password">
+                </div>
 
                 <div class="form-error" id="userError" hidden></div>
 

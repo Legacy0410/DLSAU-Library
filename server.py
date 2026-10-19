@@ -817,6 +817,42 @@ def admin_add_book():
         return jsonify(success=False, msg=str(e))
 
 
+@app.post("/api/admin/books/update")
+@admin_required
+def admin_update_book():
+    d = body()
+    code = str(d.get("book_code", "")).strip()
+    author = str(d.get("author_name", "")).strip()[:200]
+    title = str(d.get("book_title", "")).strip()[:300]
+    category = str(d.get("category", "")).strip()[:100]
+    year = str(d.get("publication_year", "")).strip()
+    copies = d.get("total_copies")
+    if not title or not author or not category:
+        return jsonify(success=False, msg="Please fill in all fields.")
+    if not (year.isdigit() and len(year) == 4):
+        return jsonify(success=False, msg="Publication year must be a 4-digit year.")
+    if not isinstance(copies, int) or isinstance(copies, bool) or not (1 <= copies <= 1000):
+        return jsonify(success=False, msg="Total copies must be a whole number from 1 to 1000.")
+    db = get_db()
+    try:
+        with tx(db):
+            book = db.execute(
+                "SELECT total_copies, available_copies FROM books WHERE book_code = ?", (code,)).fetchone()
+            if book is None:
+                raise Fail("Book not found.")
+            # copies that are out on loan right now stay out: only the shelf stock changes
+            out = book["total_copies"] - book["available_copies"]
+            if copies < out:
+                raise Fail(
+                    f"Total copies cannot be less than the {out} cop{'y' if out == 1 else 'ies'} currently borrowed.")
+            db.execute("UPDATE books SET author_name = ?, book_title = ?, category = ?, publication_year = ?, "
+                       "total_copies = ?, available_copies = ? WHERE book_code = ?",
+                       (author, title, category, year, copies, copies - out, code))
+        return jsonify(success=True)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
 @app.post("/api/admin/books/remove")
 @admin_required
 def admin_remove_book():
@@ -916,7 +952,8 @@ def admin_remove_borrowing():
 
 def user_json(r):
     return {"id": r["id"], "email": r["email"], "full_name": r["full_name"], "role": r["role"],
-            "status": r["status"], "created_at": r["created_at"]}
+            "status": r["status"], "created_at": r["created_at"],
+            "id_number": r["id_number"] if "id_number" in r.keys() else None}
 
 
 def clean_email(v):
@@ -929,7 +966,7 @@ def clean_email(v):
 @app.post("/api/admin/users")
 @admin_required
 def admin_users():
-    rows = get_db().execute("SELECT id, email, full_name, role, status, created_at FROM users "
+    rows = get_db().execute("SELECT id, email, full_name, role, status, created_at, id_number FROM users "
                             "ORDER BY full_name COLLATE NOCASE, email").fetchall()
     return jsonify(users=[user_json(r) for r in rows], me=g.user["id"])
 
@@ -992,28 +1029,6 @@ def admin_update_user():
             if pw:
                 db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
                            (generate_password_hash(pw), uid))
-        return jsonify(success=True)
-    except Fail as e:
-        return jsonify(success=False, msg=str(e))
-
-
-@app.post("/api/admin/users/change-password")
-@admin_required
-def admin_change_password():
-    d = body()
-    uid = d.get("user_id")
-    pw = str(d.get("password", "") or "")
-    if not isinstance(uid, int) or isinstance(uid, bool):
-        return jsonify(success=False, msg="user_id is required.")
-    if not (MIN_PASSWORD <= len(pw) <= 128):
-        return jsonify(success=False, msg=f"Password must be at least {MIN_PASSWORD} characters.")
-    db = get_db()
-    try:
-        with tx(db):
-            if db.execute("SELECT 1 FROM users WHERE id = ?", (uid,)).fetchone() is None:
-                raise Fail("User not found.")
-            db.execute("UPDATE users SET password_hash = ? WHERE id = ?",
-                       (generate_password_hash(pw), uid))
         return jsonify(success=True)
     except Fail as e:
         return jsonify(success=False, msg=str(e))

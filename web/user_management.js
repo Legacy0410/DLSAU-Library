@@ -59,7 +59,7 @@ function normalize(u) {
         name: u.full_name || local,
         full_name: u.full_name || "",
         username: local,
-        student_id: "STU-" + String(u.id).padStart(4, "0"),
+        student_id: u.id_number || "—",
         email: u.email,
         program: "—",
         role: u.role,
@@ -135,7 +135,7 @@ function matches(u, query) {
     if (statusSelect.value !== "all" && u.status !== statusSelect.value) return false;
     if (!query) return true;
     const q = query.toLowerCase();
-    return [u.name, u.username, u.student_id, u.email, u.program, u.role_label, u.status]
+    return [u.name, u.username, u.student_id, u.email, u.role_label, u.status]
         .some(f => String(f).toLowerCase().includes(q));
 }
 
@@ -145,7 +145,7 @@ function render() {
     for (const u of visible) {
         const tr = document.createElement("tr");
         tr.className = (u.id === selectedId ? "selected " : "") + (u.status === "Suspended" ? "suspended" : "");
-        [u.name, u.username, u.student_id, u.email, u.program, u.role_label, u.status].forEach(value => {
+        [u.name, u.username, u.student_id, u.email, u.role_label, u.status].forEach(value => {
             const td = document.createElement("td");
             td.textContent = value;
             td.title = String(value);
@@ -161,11 +161,6 @@ function render() {
 searchInput.addEventListener("input", render);
 roleSelect.addEventListener("change", render);
 statusSelect.addEventListener("change", render);
-
-$("refreshBtn").addEventListener("click", async () => {
-    const ok = await loadUsers();
-    toast(ok ? "User list refreshed." : "Could not reach the server.", !ok);
-});
 
 // ===================== ADD / EDIT USER =====================
 const userModal = $("userModal");
@@ -183,12 +178,14 @@ function openUserModal(mode) {
         $("uEmail").value = u.email;
         $("uEmail").disabled = true;
         $("uRole").value = u.role;
-        $("uPasswordLabel").textContent = "New Password (leave blank to keep the current one)";
+        $("uPasswordLabel").textContent = "New Password";
+        $("uConfirmGroup").hidden = false;
     } else {
         $("userModalTitle").textContent = "Add User";
         $("uEmail").disabled = false;
         $("uRole").value = "regular";
         $("uPasswordLabel").textContent = "Password";
+        $("uConfirmGroup").hidden = true;
     }
     userModal.hidden = false;
     $("uName").focus();
@@ -208,13 +205,17 @@ $("userForm").addEventListener("submit", async e => {
     const email = $("uEmail").value.trim().toLowerCase();
     const role = $("uRole").value;
     const password = $("uPassword").value;
+    const confirmPassword = $("uConfirmPassword").value;
 
     if (!name) return showError(err, "Please enter the user's full name.");
     if (modalMode === "add") {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError(err, "Please enter a valid email address.");
         if (password.length < MIN_PASSWORD) return showError(err, `Password must be at least ${MIN_PASSWORD} characters.`);
-    } else if (password && password.length < MIN_PASSWORD) {
-        return showError(err, `Password must be at least ${MIN_PASSWORD} characters.`);
+    } else {
+        if (password && password.length < MIN_PASSWORD) {
+            return showError(err, `Password must be at least ${MIN_PASSWORD} characters.`);
+        }
+        if (password !== confirmPassword) return showError(err, "The passwords do not match.");
     }
 
     $("userSubmit").disabled = true;
@@ -242,15 +243,6 @@ $("userForm").addEventListener("submit", async e => {
 // ===================== CHANGE PASSWORD =====================
 const passwordModal = $("passwordModal");
 
-$("passwordBtn").addEventListener("click", () => {
-    const u = selected();
-    if (!u) return toast("Select a user first.", true);
-    $("passwordUser").textContent = `Set a new password for ${u.name} (${u.email}).`;
-    $("passwordForm").reset();
-    $("passwordError").hidden = true;
-    passwordModal.hidden = false;
-    $("newPassword").focus();
-});
 $("passwordCancel").addEventListener("click", () => { passwordModal.hidden = true; });
 passwordModal.addEventListener("mousedown", e => { if (e.target === passwordModal) passwordModal.hidden = true; });
 

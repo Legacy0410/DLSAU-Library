@@ -361,6 +361,12 @@ body.fade-out {
     min-width: 110px;
 }
 
+.input:disabled {
+    background: #F1F5F3;
+    color: #374151;
+    cursor: not-allowed;
+}
+
 .input.locked {
     background: #F1F5F3;
     color: #374151;
@@ -629,6 +635,50 @@ body.fade-out {
     overflow-y: auto;
     padding: 18px 18px 6px;
     scrollbar-width: thin;
+    /* soft shadows at the top/bottom edge show when there is more to scroll */
+    background:
+        linear-gradient(#fff 30%, rgba(255, 255, 255, 0)) top / 100% 40px no-repeat local,
+        linear-gradient(rgba(255, 255, 255, 0), #fff 70%) bottom / 100% 40px no-repeat local,
+        radial-gradient(farthest-side at 50% 0, rgba(16, 49, 43, 0.22), rgba(16, 49, 43, 0)) top / 100% 14px no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, rgba(16, 49, 43, 0.22), rgba(16, 49, 43, 0)) bottom / 100% 14px no-repeat scroll,
+        #fff;
+}
+
+.editor-note {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    background: #F1F5F3;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-sub);
+}
+
+.lock-icon {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--text-sub);
+}
+
+.field-label .lock-icon {
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: -1px;
+}
+
+.field-group-title {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-dark);
 }
 
 .cover {
@@ -644,9 +694,16 @@ body.fade-out {
 }
 
 .cover-text {
+    padding: 0 16px;
     font-size: 13px;
     color: var(--text-sub);
     line-height: 1.4;
+}
+
+.cover-icon {
+    display: block;
+    margin: 0 auto 8px;
+    color: #9DB5A9;
 }
 
 .cover img {
@@ -672,6 +729,7 @@ body.fade-out {
 .editor-actions {
     flex: 0 0 auto;
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 14px 18px 16px;
     border-top: 1px solid var(--border);
@@ -682,6 +740,22 @@ body.fade-out {
     flex: 1;
     padding: 0 10px;
     white-space: nowrap;
+}
+
+.editor-actions .btn-save {
+    flex: 1 1 100%;
+}
+
+.field-hint {
+    display: block;
+    margin: -8px 0 16px 2px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+}
+
+.btn-wrap {
+    flex: 1;
+    display: flex;
 }
 
 /* ===================== MODALS ===================== */
