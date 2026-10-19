@@ -169,8 +169,69 @@ $("refreshBtn").addEventListener("click", async () => {
 const addModal = $("addModal");
 const addForm = $("addForm");
 
+// ----- cover picture (optional) -----
+const MAX_COVER_FILE = 5 * 1024 * 1024;   // 5 MB upload limit
+const COVER_MAX_W = 600, COVER_MAX_H = 800; // picture is resized to this before sending
+let newCover = "";        // data URL of the chosen cover ("" = none)
+let coverBusy = false;
+
+function setNewCover(dataUrl) {
+    newCover = dataUrl || "";
+    const img = $("nCoverImg");
+    img.hidden = !newCover;
+    if (newCover) img.src = newCover; else img.removeAttribute("src");
+    $("nCoverHint").hidden = !!newCover;
+    $("nCoverClear").hidden = !newCover;
+}
+
+// Reads the picture, shrinks it and returns a JPEG data URL
+function fileToCoverDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read that file."));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("That file is not a valid image."));
+            img.onload = () => {
+                const scale = Math.min(1, COVER_MAX_W / img.width, COVER_MAX_H / img.height);
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#fff";            // transparent PNGs get a white background
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.85));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+$("nCover").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    const err = $("addError");
+    err.hidden = true;
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        err.textContent = "Please choose a JPG, PNG or WEBP image.";
+        err.hidden = false; e.target.value = ""; return;
+    }
+    if (file.size > MAX_COVER_FILE) {
+        err.textContent = "The cover picture must be 5 MB or smaller.";
+        err.hidden = false; e.target.value = ""; return;
+    }
+    coverBusy = true;
+    try { setNewCover(await fileToCoverDataUrl(file)); }
+    catch (ex) { err.textContent = ex.message; err.hidden = false; setNewCover(""); e.target.value = ""; }
+    finally { coverBusy = false; }
+});
+$("nCoverClear").addEventListener("click", () => { setNewCover(""); $("nCover").value = ""; });
+
 function openAddModal() {
     addForm.reset();
+    setNewCover("");
     $("nCopies").value = 1;
     $("addError").hidden = true;
     addModal.hidden = false;
@@ -204,7 +265,9 @@ addForm.addEventListener("submit", async e => {
     else if (!Number.isInteger(book.total_copies) || book.total_copies < 1) problem = "Total copies must be at least 1.";
     else if (books.some(b => b.book_code.toUpperCase() === book.book_code)) problem = "That book code already exists.";
 
+    if (!problem && coverBusy) problem = "The cover picture is still loading. Please try again.";
     if (problem) { err.textContent = problem; err.hidden = false; return; }
+    if (newCover) book.cover = newCover;
 
     $("addSubmit").disabled = true;
     try {
@@ -268,6 +331,173 @@ $("closeBtn").addEventListener("click", () => {
     setTimeout(() => { window.location.href = DASHBOARD_PAGE; }, FADE_MS);
 });
 window.addEventListener("pageshow", () => document.body.classList.remove("fade-out"));
+
+// ===================== SIDEBAR =====================
+const IMG_DIR = "images/";
+const FG_COLOR = [16, 49, 43, 255];       // icon colour on the sidebar
+const ACTIVE_FG_COLOR = [255, 255, 255, 255]; // icon colour on the green "active" item
+const ICON_SIZE = 96;
+const THIS_PAGE = "book_inventory.html";
+
+const MODULES = [
+    { text: "Books Inventory", image_file: "healtheworld.png", page: "book_inventory.html" },
+    { text: "Student Borrowing", image_file: "bookborrow1.png", page: "student_barrowing.html" },
+    { text: "User Management", image_file: "usermanagement.png", page: "user_management.html" },
+    { text: "Fine Management", image_file: "fine.png", page: "fine_management.html" },
+];
+
+function goTo(url) {
+    document.body.classList.add("fade-out");
+    setTimeout(() => { window.location.href = url; }, FADE_MS);
+}
+
+// Date shown in the sidebar
+$("headerDate").textContent = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+});
+
+// Admin name in the sidebar card
+function setAdminName(name) {
+    $("sideName").textContent = name;
+    $("sideAvatar").textContent = (name.trim() || "A")[0].toUpperCase();
+}
+(async function loadAdminName() {
+    try {
+        const res = await fetch("/api/student/info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: "{}",
+        });
+        const info = await res.json();
+        if (info && info.name) setAdminName(info.name);
+    } catch (e) { /* keep the default name */ }
+})();
+
+// ===================== ICON PROCESSING =====================
+function cornerBackgroundColor(px, w, h) {
+    const at = (x, y) => { const i = (y * w + x) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+    const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+    return [0, 1, 2].map(k => corners.reduce((s, c) => s + c[k], 0) / 4);
+}
+
+// Resolves to a <canvas> with the recolored icon, or null if unusable
+function processIcon(path, size, fg = FG_COLOR) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const w = size, h = size;
+                const src = document.createElement("canvas");
+                src.width = w; src.height = h;
+                const sctx = src.getContext("2d", { willReadFrequently: true });
+                sctx.drawImage(img, 0, 0, w, h);
+                const data = sctx.getImageData(0, 0, w, h).data;
+
+                let minAlpha = 255;
+                for (let y = 0; y < h; y += 4) {
+                    for (let x = 0; x < w; x += 4) {
+                        minAlpha = Math.min(minAlpha, data[(y * w + x) * 4 + 3]);
+                    }
+                }
+                const hasRealAlpha = minAlpha < 250;
+
+                const out = document.createElement("canvas");
+                out.width = w; out.height = h;
+                const octx = out.getContext("2d");
+                const outData = octx.createImageData(w, h);
+                const o = outData.data;
+                let foregroundCount = 0;
+                const total = w * h;
+
+                if (hasRealAlpha) {
+                    for (let i = 0; i < total; i++) {
+                        const a = data[i * 4 + 3];
+                        if (a > 10) foregroundCount++;
+                        o[i * 4] = fg[0]; o[i * 4 + 1] = fg[1];
+                        o[i * 4 + 2] = fg[2]; o[i * 4 + 3] = a;
+                    }
+                } else {
+                    const [bgR, bgG, bgB] = cornerBackgroundColor(data, w, h);
+                    const tolerance = 60;
+                    for (let i = 0; i < total; i++) {
+                        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+                        const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+                        if (dist <= tolerance) {
+                            o[i * 4 + 3] = 0;
+                        } else {
+                            const edgeAlpha = Math.min(255, Math.floor(((dist - tolerance) / 30) * 255));
+                            if (edgeAlpha > 10) foregroundCount++;
+                            o[i * 4] = fg[0]; o[i * 4 + 1] = fg[1];
+                            o[i * 4 + 2] = fg[2]; o[i * 4 + 3] = edgeAlpha;
+                        }
+                    }
+                }
+
+                if (foregroundCount / total > 0.65) { resolve(null); return; }
+                octx.putImageData(outData, 0, 0);
+                resolve(out);
+            } catch (e) {
+                resolve(null);
+            }
+        };
+        img.onerror = () => resolve(null);
+        img.src = path;
+    });
+}
+
+function fallbackIcon(labelText, size, fg = FG_COLOR) {
+    const c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    const ctx = c.getContext("2d");
+    const color = `rgba(${fg[0]}, ${fg[1]}, ${fg[2]}, 1)`;
+    const pad = Math.floor(size * 0.12);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(3, size * 0.054);
+    ctx.beginPath();
+    ctx.ellipse(size / 2, size / 2, size / 2 - pad, size / 2 - pad, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    const letter = (labelText.trim() || "?")[0].toUpperCase();
+    ctx.fillStyle = color;
+    ctx.font = `bold ${Math.floor(size * 0.4)}px "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(letter, size / 2, size / 2 + 1);
+    return c;
+}
+
+async function renderSidebarModules() {
+    const sideModules = $("sideModules");
+    for (const config of MODULES) {
+        const isActive = config.page === THIS_PAGE;
+        const fg = isActive ? ACTIVE_FG_COLOR : FG_COLOR;
+        let icon = await processIcon(IMG_DIR + config.image_file, ICON_SIZE, fg);
+        if (!icon) icon = fallbackIcon(config.text, ICON_SIZE, fg);
+
+        const navItem = document.createElement("button");
+        navItem.type = "button";
+        navItem.className = "nav-item" + (isActive ? " active" : "");
+        const navText = document.createElement("span");
+        navText.textContent = config.text;
+        navItem.append(icon, navText);
+        if (isActive) navItem.setAttribute("aria-current", "page");
+        else navItem.addEventListener("click", () => goTo(config.page));
+        sideModules.appendChild(navItem);
+    }
+}
+renderSidebarModules();
+
+$("signoutBtn").addEventListener("click", async () => {
+    try {
+        await fetch("/api/logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: "{}",
+        });
+    } catch (e) { /* leave anyway */ }
+    goTo(LOGIN_PAGE);
+});
 
 // ===================== INIT =====================
 loadBooks();

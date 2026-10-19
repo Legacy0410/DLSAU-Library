@@ -419,4 +419,4 @@ function renderSummary(books, loans, students, fines) {
         <div class="sum-row"><span>Active students</span><b>${fmt(activeStudents)} / ${fmt(students.length)}</b></div>`;
 }
 
-loadDashboardData();
+loadDashboardData(); gi

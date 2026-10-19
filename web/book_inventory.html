@@ -5,112 +5,183 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Books Inventory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="book_inventory.css">
 </head>
 
 <body>
 
-    <!-- Header -->
-    <header class="header">
+    <!-- Sidebar -->
+    <aside class="sidebar">
         <div class="header-brand">
-            <img class="header-logo" src="images/logo.png" alt="De La Salle Araneta University logo">
-            <span class="header-title">De La Salle Araneta University</span>
+            <img class="header-logo" id="headerLogo" src="images/dlsau_logo.png"
+                alt="De La Salle Araneta University seal" width="52" height="52" onerror="this.style.display='none'">
+            <div class="brand-text">
+                <span class="brand-title">University Library</span>
+                <span class="brand-sub">De La Salle Araneta University</span>
+            </div>
         </div>
-        <button class="btn-close" id="closeBtn" type="button" aria-label="Back to dashboard">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" aria-hidden="true">
-                <path d="M4 4L20 20M20 4L4 20" />
+
+        <div class="side-date" id="headerDate"></div>
+
+        <div class="side-user">
+            <div class="avatar" id="sideAvatar">L</div>
+            <div class="side-user-text">
+                <strong id="sideName">Librarian</strong>
+                <span>Admin</span>
+            </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+            <div class="nav-label">Overview</div>
+            <button class="nav-item" id="closeBtn" type="button" aria-label="Back to dashboard">
+                <svg class="nav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span>Dashboard</span>
+            </button>
+
+            <div class="nav-label">Modules</div>
+            <div id="sideModules"></div>
+        </nav>
+
+        <div class="side-tagline" aria-hidden="true">
+            <span>Better<br>Resources.<br>Brighter Futures.</span>
+            <svg width="34" height="40" viewBox="0 0 34 40" fill="none" stroke="#0E5A3E" stroke-width="1.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 38C10 28 16 18 26 6" />
+                <path d="M26 6c-6 1-9 4-10 9 5 0 9-3 10-9z" />
+                <path d="M17 17c-5-1-9 1-11 5 5 1 9-1 11-5z" />
+                <path d="M12 27c-4-1-7 0-9 3 4 1 7 0 9-3z" />
+                <path d="M21 12c4 0 7 2 8 6-4 0-7-2-8-6z" />
             </svg>
+        </div>
+
+        <button class="btn-signout" id="signoutBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            Sign Out
         </button>
-    </header>
+    </aside>
 
-    <main class="page">
-        <div class="notice" id="notice" hidden></div>
-
-        <div class="layout">
-
-            <!-- LEFT: inventory table -->
-            <section class="panel inventory">
-                <div class="toolbar">
-                    <label class="toolbar-label" for="searchInput">Search Inventory:</label>
-                    <input class="input search" id="searchInput" type="text" autocomplete="off">
-                    <div class="select-wrap">
-                        <select class="select" id="columnSelect" aria-label="Search column">
-                            <option value="all">All Columns</option>
-                            <option value="book_code">Book Code</option>
-                            <option value="author">Author Name</option>
-                            <option value="title">Book Title</option>
-                            <option value="category">Category</option>
-                            <option value="year">Year</option>
-                        </select>
-                    </div>
-                    <button class="btn btn-primary btn-sm" id="refreshBtn" type="button">REFRESH</button>
-                </div>
-
-                <div class="table-wrap">
-                    <table class="table" id="booksTable">
-                        <thead>
-                            <tr>
-                                <th>BOOK CODE</th>
-                                <th>AUTHOR NAME</th>
-                                <th>BOOK TITLE</th>
-                                <th>CATEGORY</th>
-                                <th class="center">YEAR</th>
-                                <th class="center">COPIES</th>
-                            </tr>
-                        </thead>
-                        <tbody id="booksBody"></tbody>
-                    </table>
-                    <div class="empty" id="emptyState" hidden>No books found.</div>
-                </div>
+    <!-- Content -->
+    <div class="content">
+        <main class="page">
+            <section class="page-head">
+                <span class="page-kicker">Module</span>
+                <h1 class="page-title">Books Inventory</h1>
+                <p class="subtitle">Add, update, or remove books from the library catalog.</p>
             </section>
 
-            <!-- RIGHT: record data editor -->
-            <aside class="editor">
-                <div class="editor-title">RECORD DATA EDITOR</div>
+            <div class="notice" id="notice" hidden></div>
 
-                <div class="editor-body">
-                    <div class="cover" id="cover">
-                        <div class="cover-text" id="coverText">Book Cover<br>(Click a book to load)</div>
-                        <img id="coverImg" alt="Book cover" hidden>
+            <div class="layout">
+
+                <!-- LEFT: inventory table -->
+                <section class="panel inventory">
+                    <div class="toolbar">
+                        <label class="toolbar-label" for="searchInput">Search Inventory:</label>
+                        <input class="input search" id="searchInput" type="text" autocomplete="off">
+                        <div class="select-wrap">
+                            <select class="select" id="columnSelect" aria-label="Search column">
+                                <option value="all">All Columns</option>
+                                <option value="book_code">Book Code</option>
+                                <option value="author">Author Name</option>
+                                <option value="title">Book Title</option>
+                                <option value="category">Category</option>
+                                <option value="year">Year</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="refreshBtn" type="button">REFRESH</button>
                     </div>
 
-                    <label class="field-label" for="fCode">Book Code (Reference Locked)</label>
-                    <input class="input locked" id="fCode" type="text" readonly>
+                    <div class="table-wrap">
+                        <table class="table" id="booksTable">
+                            <thead>
+                                <tr>
+                                    <th>BOOK CODE</th>
+                                    <th>AUTHOR NAME</th>
+                                    <th>BOOK TITLE</th>
+                                    <th>CATEGORY</th>
+                                    <th class="center">YEAR</th>
+                                    <th class="center">COPIES</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booksBody"></tbody>
+                        </table>
+                        <div class="empty" id="emptyState" hidden>No books found.</div>
+                    </div>
+                </section>
 
-                    <label class="field-label" for="fAuthor">Author Name (Reference Locked)</label>
-                    <input class="input locked" id="fAuthor" type="text" readonly>
+                <!-- RIGHT: record data editor -->
+                <aside class="editor">
+                    <div class="editor-title">RECORD DATA EDITOR</div>
 
-                    <label class="field-label" for="fTitle">Book Title (Reference Locked)</label>
-                    <input class="input locked" id="fTitle" type="text" readonly>
+                    <div class="editor-body">
+                        <div class="cover" id="cover">
+                            <div class="cover-text" id="coverText">Book Cover<br>(Click a book to load)</div>
+                            <img id="coverImg" alt="Book cover" hidden>
+                        </div>
 
-                    <label class="field-label" for="fCategory">Category / Genre (Reference Locked)</label>
-                    <input class="input locked" id="fCategory" type="text" readonly>
+                        <label class="field-label" for="fCode">Book Code (Reference Locked)</label>
+                        <input class="input locked" id="fCode" type="text" readonly>
 
-                    <label class="field-label" for="fYear">Publication Year (Reference Locked)</label>
-                    <input class="input locked" id="fYear" type="text" readonly>
+                        <label class="field-label" for="fAuthor">Author Name (Reference Locked)</label>
+                        <input class="input locked" id="fAuthor" type="text" readonly>
 
-                    <label class="field-label" for="fTotal">Total Copies (Reference Locked)</label>
-                    <input class="input locked" id="fTotal" type="text" readonly>
+                        <label class="field-label" for="fTitle">Book Title (Reference Locked)</label>
+                        <input class="input locked" id="fTitle" type="text" readonly>
 
-                    <label class="field-label" for="fAvail">Available Copies (Reference Locked)</label>
-                    <input class="input locked" id="fAvail" type="text" readonly>
-                </div>
+                        <label class="field-label" for="fCategory">Category / Genre (Reference Locked)</label>
+                        <input class="input locked" id="fCategory" type="text" readonly>
 
-                <div class="editor-actions">
-                    <button class="btn btn-primary" id="addBtn" type="button">+ ADD BOOK</button>
-                    <button class="btn btn-danger" id="removeBtn" type="button" disabled>REMOVE BOOK</button>
-                </div>
-            </aside>
+                        <label class="field-label" for="fYear">Publication Year (Reference Locked)</label>
+                        <input class="input locked" id="fYear" type="text" readonly>
 
-        </div>
-    </main>
+                        <label class="field-label" for="fTotal">Total Copies (Reference Locked)</label>
+                        <input class="input locked" id="fTotal" type="text" readonly>
+
+                        <label class="field-label" for="fAvail">Available Copies (Reference Locked)</label>
+                        <input class="input locked" id="fAvail" type="text" readonly>
+                    </div>
+
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="addBtn" type="button">+ ADD BOOK</button>
+                        <button class="btn btn-danger" id="removeBtn" type="button" disabled>REMOVE BOOK</button>
+                    </div>
+                </aside>
+
+            </div>
+        </main>
+    </div>
 
     <!-- Add Book modal -->
     <div class="modal-backdrop" id="addModal" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
             <h2 id="addTitle">Add New Book</h2>
             <form id="addForm" novalidate>
+                <label class="field-label" for="nCover">Book Cover (optional)</label>
+                <div class="cover-upload">
+                    <div class="cover-preview" id="nCoverPreview">
+                        <span id="nCoverHint">No image</span>
+                        <img id="nCoverImg" alt="Cover preview" hidden>
+                    </div>
+                    <div class="cover-upload-actions">
+                        <label class="btn btn-ghost btn-sm" for="nCover">CHOOSE IMAGE</label>
+                        <input id="nCover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                        <button class="btn btn-ghost btn-sm" id="nCoverClear" type="button" hidden>REMOVE</button>
+                        <small>JPG, PNG or WEBP, up to 5 MB</small>
+                    </div>
+                </div>
+
                 <label class="field-label" for="nCode">Book Code</label>
                 <input class="input" id="nCode" type="text" placeholder="e.g. BK-MAT-1010" required>
 
