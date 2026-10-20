@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Service Hours</title>
+    <link rel="stylesheet" href="service_hours.css">
+</head>
+
+<body>
+    <div id="app" class="hidden">
+        <header>
+            <a class="brand" id="brandLink" href="user_dashboard.html" aria-label="Back to dashboard">
+                <img src="images/dlsau_logo.png" alt="De La Salle Araneta University seal" width="52" height="52"
+                    onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-title">University Library</span>
+                    <span class="brand-sub">De La Salle Araneta University</span>
+                </div>
+            </a>
+            <nav id="headerNav" aria-label="Dashboard navigation"></nav>
+
+            <button id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerNav">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <div class="profile-menu">
+                <button id="profileBtn" type="button" aria-label="Account menu" aria-haspopup="menu"
+                    aria-expanded="false" aria-controls="profileDropdown">
+                    <span id="profileAvatar" class="avatar-slot"></span>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 6l5 5 5-5" />
+                    </svg>
+                </button>
+                <div id="profileDropdown" class="profile-dropdown" role="menu">
+                    <div class="pd-head">
+                        <div id="pdAvatar" class="avatar-slot"></div>
+                        <div class="pd-info">
+                            <div class="pd-name" id="pdName"></div>
+                            <div class="pd-role">Student account</div>
+                        </div>
+                    </div>
+                    <div class="pd-divider"></div>
+                    <button id="accountSettingsBtn" class="pd-item" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        Account Settings
+                    </button>
+                    <button id="signoutBtn" class="pd-item danger" type="button" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Banner: same cycling background as the borrowings and payment pages -->
+        <section class="banner">
+            <div class="bgl" id="bg"></div>
+            <div class="bgl" id="bgNext"></div>
+
+            <div class="banner-inner">
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <a id="backBtn" href="user_dashboard.html">← Back to Dashboard</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span aria-current="page">Service Hours</span>
+                </nav>
+                <div class="eyebrow">ABOUT THE LIBRARY</div>
+                <h1>Service Hours</h1>
+                <p class="banner-sub">Find out when the De La Salle Araneta University libraries are open.</p>
+
+                <div class="banner-quote" aria-hidden="true">
+                    <span>Come in,<br>read on.</span>
+                    <svg viewBox="0 0 120 12" width="110" height="12">
+                        <path d="M2 9 Q40 2 70 6 T118 3" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <main>
+            <div class="container">
+                <section class="card">
+                    <div class="chead">
+                        <h2>College Library</h2>
+                        <p class="csub">3rd Floor, Life Science Building</p>
+                    </div>
+                    <div class="hrow"><span>Monday to Thursday</span><b>7:00 AM – 5:00 PM</b></div>
+                    <div class="hrow"><span>Friday</span><b>Closed</b></div>
+                    <div class="hrow"><span>Saturday</span><b>8:00 AM – 5:00 PM</b></div>
+                </section>
+
+                <div class="cols">
+                    <section class="card">
+                        <div class="chead">
+                            <h2>Junior High School Library</h2>
+                        </div>
+                        <div class="hrow"><span>Monday to Thursday</span><b>7:00 AM – 5:00 PM</b></div>
+                        <div class="hrow"><span>Friday</span><b>Closed</b></div>
+                    </section>
+
+                    <section class="card">
+                        <div class="chead">
+                            <h2>Grade School Library</h2>
+                        </div>
+                        <div class="hrow"><span>Monday to Thursday</span><b>7:00 AM – 5:00 PM</b></div>
+                        <div class="hrow"><span>Friday</span><b>Closed</b></div>
+                    </section>
+                </div>
+
+                <section class="card">
+                    <div class="chead">
+                        <h2>Good to Know</h2>
+                    </div>
+                    <p class="statement">The Main Library is on the 3rd floor of the Life Science Building, and the
+                        Graduate Studies Library is right next to it. For questions about your schedule, call (02)
+                        8330-9128 loc. 112 or email <a href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a>.</p>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="sf-main">
+                <div class="sf-brand">
+                    <div class="sf-brand-row">
+                        <img src="images/dlsau_logo.png" alt="" width="48" height="48"
+                            onerror="this.style.display='none'">
+                        <div>
+                            <div class="sf-title">University Library</div>
+                            <div class="sf-sub">De La Salle Araneta University</div>
+                        </div>
+                    </div>
+                    <p>Discover knowledge. Inspire possibilities.</p>
+                    <p>Your digital gateway to books, learning, and discovery.</p>
+                </div>
+
+                <nav class="sf-col sf-explore" aria-label="Explore">
+                    <h3>Explore</h3>
+                    <button type="button" data-go="Library Catalog">Library Catalog</button>
+                    <button type="button" data-go="My Borrowings">My Borrowing</button>
+                    <button type="button" data-go="Fines & Payments">Fines &amp; Payment</button>
+                    <button type="button" data-go="Account Settings">Account Settings</button>
+                </nav>
+
+                <nav class="sf-col sf-about" aria-label="About">
+                    <h3>About</h3>
+                    <button type="button" data-info="about:vision">Vision &amp; Mission</button>
+                    <button type="button" data-info="about:hours">Service Hours</button>
+                    <button type="button" data-info="about:contact">Contact Us</button>
+                    <button type="button" data-info="about:developers">Meet the Developers</button>
+                </nav>
+
+                <nav class="sf-col sf-services" aria-label="Library services">
+                    <h3>Library Services</h3>
+                    <a href="borrowing_guidelines.html" data-page="borrowing_guidelines.html">Borrowing Guidelines</a>
+                    <a href="return_policies.html" data-page="return_policies.html">Return Policies</a>
+                    <a href="contact_support.html" data-page="contact_support.html">Contact Support</a>
+                </nav>
+
+                <div class="sf-col sf-visit">
+                    <h3>Visit Us</h3>
+                    <ul>
+                        <li><span data-icon="pin"></span>3rd Floor, Life Science Building</li>
+                        <li><span data-icon="phone"></span>(02) 8330-9128 loc. 112</li>
+                        <li><span data-icon="mail"></span><a href="mailto:library@dlsau.edu.ph">library@dlsau.edu.ph</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sf-bar">
+                <div class="sf-bar-inner">
+                    <span>© <span id="footerYear"></span> De La Salle Araneta University Library</span>
+                    <button class="sf-top" id="backToTop" type="button" aria-label="Back to top"
+                        data-icon="arrowUp"></button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- About / Library Services dialog (opened from the header and the footer) -->
+    <div class="overlay" id="aboutOverlay" hidden>
+        <div class="dialog about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+            <img class="about-logo" src="images/dlsau_logo.png" alt="" width="72" height="72"
+                onerror="this.style.display='none'">
+            <h2 id="aboutTitle">University Library</h2>
+            <p class="about-sub">De La Salle Araneta University</p>
+            <div class="about-tabs" id="aboutTabs" role="tablist"></div>
+            <div class="about-panel" id="aboutPanel" role="tabpanel"></div>
+            <button class="primary" id="aboutClose" type="button">Close</button>
+        </div>
+    </div>
+
+    <script src="service_hours.js"></script>
+</body>
+
+</html>
