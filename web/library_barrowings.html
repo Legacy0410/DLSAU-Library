@@ -12,14 +12,14 @@
     <div id="app" class="hidden">
 
         <header>
-            <div class="brand">
+            <a class="brand" id="brandLink" href="user_dashboard.html" aria-label="Back to dashboard">
                 <img src="images/dlsau_logo.png" alt="De La Salle Araneta University seal" width="52" height="52"
                     onerror="this.style.display='none'">
                 <div class="brand-text">
                     <span class="brand-title">University Library</span>
                     <span class="brand-sub">De La Salle Araneta University</span>
                 </div>
-            </div>
+            </a>
             <nav id="headerNav" aria-label="Dashboard navigation"></nav>
 
             <button id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerNav">
@@ -74,7 +74,11 @@
                 <div class="bgl" id="bgNext"></div>
 
                 <div class="banner-inner">
-                    <a id="backBtn" class="backlink" href="user_dashboard.html">← Back to Dashboard</a>
+                    <nav class="crumbs" aria-label="Breadcrumb">
+                        <a id="backBtn" href="user_dashboard.html">← Back to Dashboard</a>
+                        <span class="sep" aria-hidden="true">›</span>
+                        <span aria-current="page">My Borrowing</span>
+                    </nav>
                     <div class="eyebrow">BOOK RETURN</div>
                     <h1>Return Your Books</h1>
                     <p class="banner-sub">Select the books you want to return and add them to your return queue. Once
@@ -155,7 +159,7 @@
                         contact
                         the library service desk.</span>
                 </div>
-                <button id="policiesBtn" class="help-link" type="button">View Library Policies <span
+                <button id="policiesBtn" class="help-link" type="button">Return Policies <span
                         aria-hidden="true">›</span></button>
             </div>
 
@@ -184,9 +188,9 @@
 
                     <nav class="sf-col sf-about" aria-label="About">
                         <h3>About</h3>
-                        <button type="button" data-info="about:vision">Vision &amp; Mission</button>
-                        <button type="button" data-info="about:hours">Service Hours</button>
-                        <button type="button" data-info="about:contact">Contact Us</button>
+                        <a href="vision_mission.html" data-page="vision_mission.html">Vision &amp; Mission</a>
+                        <a href="service_hours.html" data-page="service_hours.html">Service Hours</a>
+                        <a href="contact_us.html" data-page="contact_us.html">Contact Us</a>
                         <button type="button" data-info="about:developers">Meet the Developers</button>
                     </nav>
 
@@ -195,7 +199,7 @@
                         <a href="borrowing_guidelines.html" data-page="borrowing_guidelines.html">Borrowing
                             Guidelines</a>
                         <a href="return_policies.html" data-page="return_policies.html">Return Policies</a>
-                        <a href="mailto:library@dlsau.edu.ph">Contact Support</a>
+                        <a href="contact_support.html" data-page="contact_support.html">Contact Support</a>
                     </nav>
 
                     <div class="sf-col sf-visit">

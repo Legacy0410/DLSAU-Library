@@ -7,6 +7,9 @@ const BORROWINGS_PAGE = "library_barrowings.html";
 const PAYMENTS_PAGE = "library_payment.html";
 const CATALOG_PAGE = "library_catalog.html";
 const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
+const VISION_MISSION_PAGE = "vision_mission.html";
+const SERVICE_HOURS_PAGE = "service_hours.html";
+const CONTACT_US_PAGE = "contact_us.html";
 const RETURN_POLICIES_PAGE = "return_policies.html";
 const ACCOUNT_PAGE = "account_setting.html";
 const CONTACT_PAGE = "contact_support.html";
@@ -109,9 +112,9 @@ const NAV_MENUS = [
     {
         label: "About",
         items: [
-            { label: "Vision & Mission", info: "about:vision" },
-            { label: "Service Hours", info: "about:hours" },
-            { label: "Contact Us", info: "about:contact" },
+            { label: "Vision & Mission", page: VISION_MISSION_PAGE },
+            { label: "Service Hours", page: SERVICE_HOURS_PAGE },
+            { label: "Contact Us", page: CONTACT_US_PAGE },
             { label: "Meet the Developers", info: "about:developers" },
         ],
     },

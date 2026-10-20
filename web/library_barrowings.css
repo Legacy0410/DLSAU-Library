@@ -98,6 +98,17 @@ header {
     gap: 14px;
 }
 
+a.brand {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.brand:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
 .brand img {
     flex: none;
     width: 56px;
@@ -514,6 +525,36 @@ header {
     position: relative;
     z-index: 1;
     text-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+/* Back to Dashboard > My Borrowing */
+.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, .9);
+}
+
+.crumbs a {
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.crumbs a:hover {
+    text-decoration: underline;
+}
+
+.crumbs a:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.crumbs .sep {
+    opacity: .6;
 }
 
 .backlink {

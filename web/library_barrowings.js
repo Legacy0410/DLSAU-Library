@@ -109,6 +109,11 @@ $("backBtn").addEventListener("click", (e) => {
     e.preventDefault();
     fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; });
 });
+$("brandLink").addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+    e.preventDefault();
+    fadeOutThen(() => { window.location.href = DASHBOARD_PAGE; });
+});
 window.addEventListener("pageshow", (e) => { if (e.persisted) $("app").classList.remove("hidden"); });
 
 $("policiesBtn").addEventListener("click", () => {
@@ -124,6 +129,10 @@ const HEADER_NAV = [
 ];
 const ACCOUNT_SETTINGS_PAGE = "account_setting.html";
 const BORROWING_GUIDELINES_PAGE = "borrowing_guidelines.html";
+const CONTACT_PAGE = "contact_support.html";
+const VISION_MISSION_PAGE = "vision_mission.html";
+const SERVICE_HOURS_PAGE = "service_hours.html";
+const CONTACT_US_PAGE = "contact_us.html";
 const RETURN_POLICIES_PAGE = "return_policies.html";
 let isLaunching = false;
 
@@ -141,15 +150,15 @@ const NAV_MENUS = [
         items: [
             { label: "Borrowing Guidelines", page: BORROWING_GUIDELINES_PAGE },
             { label: "Return Policies", page: RETURN_POLICIES_PAGE },
-            { label: "Contact Support", href: "mailto:library@dlsau.edu.ph" },
+            { label: "Contact Support", page: CONTACT_PAGE },
         ],
     },
     {
         label: "About",
         items: [
-            { label: "Vision & Mission", info: "about:vision" },
-            { label: "Service Hours", info: "about:hours" },
-            { label: "Contact Us", info: "about:contact" },
+            { label: "Vision & Mission", page: VISION_MISSION_PAGE },
+            { label: "Service Hours", page: SERVICE_HOURS_PAGE },
+            { label: "Contact Us", page: CONTACT_US_PAGE },
             { label: "Meet the Developers", info: "about:developers" },
         ],
     },
