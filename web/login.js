@@ -377,6 +377,7 @@ async function onRegister() {
 
     if (!email) problems.push([regEmail, "Enter your email."]);
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push([regEmail, "Enter a valid email address."]);
+    else if (!/^[^\s@]+@dlsau\.edu\.ph$/i.test(email)) problems.push([regEmail, "Use your DLSAU email (must end with @dlsau.edu.ph)."]);
 
     if (!idNumber) problems.push([regId, "Enter your School ID number."]);
     else if (!/^\d{4}-\d{2}-\d{6}$/.test(idNumber)) problems.push([regId, "Enter your complete School ID number."]);

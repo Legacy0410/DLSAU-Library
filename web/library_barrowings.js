@@ -60,9 +60,9 @@ const api = {
 
 /* ===== Dialogs ===== */
 const ICONS = { info: "ℹ️", warning: "⚠️", error: "❌" };
-function showAlert(type, title, text) {
+function showAlert(type, title, text, icon) {
     return new Promise((resolve) => {
-        $("alertIcon").textContent = ICONS[type];
+        $("alertIcon").textContent = icon !== undefined ? icon : ICONS[type];
         $("alertTitle").textContent = title;
         $("alertText").textContent = text;
         $("alertOverlay").hidden = false;
@@ -71,7 +71,7 @@ function showAlert(type, title, text) {
     });
 }
 const messagebox = {
-    showinfo: (t, m) => showAlert("info", t, m),
+    showinfo: (t, m, i) => showAlert("info", t, m, i),
     showwarning: (t, m) => showAlert("warning", t, m),
     showerror: (t, m) => showAlert("error", t, m),
 };
@@ -818,7 +818,7 @@ $("receiptBtn").addEventListener("click", async () => {
         queue = [];
         await load();
         renderQueue();
-        await messagebox.showinfo("Return Requested", "Your receipt has been downloaded. Please bring it with your book(s) to the librarian's desk.");
+        await messagebox.showinfo("Return Requested", "Your receipt has been downloaded. Please bring it with your book(s) to the librarian's desk.", "");
     } catch (e) {
         await messagebox.showerror("Error", `An error occurred: ${e}`);
     } finally {

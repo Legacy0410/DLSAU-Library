@@ -69,7 +69,7 @@ const api = {
 };
 
 /* ===== Dialogs ===== */
-const ICONS = { info: "ℹ️", warning: "⚠️", error: "❌" };
+const ICONS = { info: "", warning: "⚠️", error: "❌" };
 function showAlert(type, title, text) {
     return new Promise((resolve) => {
         $("alertIcon").textContent = ICONS[type];

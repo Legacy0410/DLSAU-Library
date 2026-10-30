@@ -1,0 +1,4 @@
+.secret_key
+library.db
+.venv*/
+__pycache__/

@@ -305,6 +305,8 @@ def api_register():
         return jsonify(success=False, msg="Enter your full name (3-50 letters, spaces, dots, hyphens or apostrophes).")
     if not email:
         return jsonify(success=False, msg="Enter a valid email address.")
+    if not email.endswith("@dlsau.edu.ph") or len(email) == len("@dlsau.edu.ph"):
+        return jsonify(success=False, msg="Use your DLSAU email (must end with @dlsau.edu.ph).")
     if not valid_school_id(school_id):
         return jsonify(success=False, msg="Enter a valid School ID number.")
     if not (REGISTER_MIN_PASSWORD <= len(pw) <= 128):
