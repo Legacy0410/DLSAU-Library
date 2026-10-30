@@ -1,4 +1,4 @@
-"""Command-line tools for the library database.
+"""Command-line tools for the library database (PostgreSQL: set DATABASE_URL first).
 
   python manage.py init                              create the empty database
   python manage.py import-books data/booksdatabase.xlsx
@@ -19,7 +19,7 @@ from werkzeug.security import generate_password_hash
 
 import os
 
-from server import COVERS_DIR, DB_PATH, MIN_PASSWORD, connect, init_db
+from server import COVERS_DIR, MIN_PASSWORD, connect, init_db
 
 HEADERS = ("book_code", "author_name", "book_title", "category",
            "publication_year", "total_copies", "available_copies")
@@ -55,7 +55,7 @@ def import_books(path):
 
     db = connect()
     seen, added, updated, notes = set(), 0, 0, []
-    db.execute("BEGIN IMMEDIATE")
+    db.execute("BEGIN")
     for n, row in enumerate(rows, start=2):
         def get(h): return row[idx[h]] if idx[h] < len(row) else None
         code, title = str(get("book_code") or "").strip(), str(
@@ -88,7 +88,7 @@ def import_books(path):
             "VALUES (?,?,?,?,?,?,?) ON CONFLICT(book_code) DO UPDATE SET author_name = excluded.author_name, "
             "book_title = excluded.book_title, category = excluded.category, publication_year = excluded.publication_year, "
             "total_copies = excluded.total_copies, "
-            "available_copies = MIN(MAX(books.available_copies + (excluded.total_copies - books.total_copies), 0), excluded.total_copies)",
+            "available_copies = LEAST(GREATEST(books.available_copies + (excluded.total_copies - books.total_copies), 0), excluded.total_copies)",
             (code, str(get("author_name") or "").strip(), title, str(get("category") or "").strip(), year, total, avail))
         if existing:
             updated += 1
@@ -104,7 +104,7 @@ def link_covers():
     """Sets books.cover_image for every book that has <book_code>.webp in web/covers/thumb and full."""
     db = connect()
     linked = cleared = 0
-    db.execute("BEGIN IMMEDIATE")
+    db.execute("BEGIN")
     for code, current in db.execute("SELECT book_code, cover_image FROM books").fetchall():
         name = code + ".webp"
         has = all(os.path.isfile(os.path.join(COVERS_DIR, size, name))
@@ -159,7 +159,7 @@ def main():
 
     init_db()  # safe to run every time
     if a.cmd == "init":
-        print(f"Database ready: {DB_PATH}")
+        print("Database ready.")
     elif a.cmd == "import-books":
         import_books(a.file)
     elif a.cmd == "link-covers":

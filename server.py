@@ -1,5 +1,6 @@
 """ALIW Library System server: serves the website and the /api used by its pages.
 
+Database: PostgreSQL. Set DATABASE_URL to your connection string before starting.
 Run:  python server.py     then open  http://127.0.0.1:5000/login.html
 """
 import base64
@@ -10,7 +11,6 @@ import os
 import re
 import secrets
 import smtplib
-import sqlite3
 import time
 import unicodedata
 from contextlib import contextmanager
@@ -18,11 +18,14 @@ from datetime import date, datetime, timezone
 from email.message import EmailMessage
 from functools import wraps
 
+import psycopg
 from flask import Flask, g, jsonify, redirect, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("LIBRARY_DB", os.path.join(BASE_DIR, "library.db"))
+# PostgreSQL connection string (Neon, Supabase, Vercel Postgres, ...)
+DATABASE_URL = os.environ.get(
+    "DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
 WEB_DIR = os.environ.get("WEB_DIR", os.path.join(BASE_DIR, "web"))
 # book cover images (thumb/ and full/ folders, plus placeholder.svg)
 COVERS_DIR = os.environ.get("COVERS_DIR", os.path.join(WEB_DIR, "covers"))
@@ -57,35 +60,70 @@ except Exception:
 # ----------------------------------------------------------------------------
 # Database
 # ----------------------------------------------------------------------------
-def connect(path=None):
-    # autocommit; we use explicit BEGIN
-    db = sqlite3.connect(path or DB_PATH, isolation_level=None, timeout=10)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    db.execute("PRAGMA journal_mode = WAL")
-    return db
+class Row(tuple):
+    """A result row you can read by column name (row["email"]) or by position (row[0])."""
+
+    def __new__(cls, cols, vals):
+        self = super().__new__(cls, vals)
+        self._cols = cols
+        return self
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            try:
+                return tuple.__getitem__(self, self._cols.index(key))
+            except ValueError:
+                raise KeyError(key) from None
+        return tuple.__getitem__(self, key)
+
+    def keys(self):
+        return list(self._cols)
 
 
-def init_db(path=None):
-    db = connect(path)
+def _row_factory(cursor):
+    cols = [c.name for c in cursor.description] if cursor.description else []
+    return lambda vals: Row(cols, vals)
+
+
+class DB:
+    """Small wrapper around a Postgres connection so queries can keep using ? placeholders."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def execute(self, sql, params=()):
+        return self.conn.execute(sql.replace("%", "%%").replace("?", "%s"), params)
+
+    def close(self):
+        self.conn.close()
+
+
+def connect(url=None):
+    url = url or DATABASE_URL
+    if not url:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Set it to your PostgreSQL connection string.")
+    # autocommit; we use explicit BEGIN. prepare_threshold=None keeps it working behind a
+    # connection pooler (Neon's -pooler host, PgBouncer).
+    conn = psycopg.connect(url, autocommit=True, row_factory=_row_factory,
+                           prepare_threshold=None, connect_timeout=10)
+    return DB(conn)
+
+
+def init_db(url=None):
+    db = connect(url)
     with open(os.path.join(BASE_DIR, "schema.sql"), encoding="utf-8") as f:
-        db.executescript(f.read())
-    # databases created before book covers existed get the new column
-    if "cover_image" not in [r[1] for r in db.execute("PRAGMA table_info(books)")]:
-        db.execute("ALTER TABLE books ADD COLUMN cover_image TEXT")
-    # databases created before sign-up existed get the School ID column
-    if "id_number" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
-        db.execute("ALTER TABLE users ADD COLUMN id_number TEXT")
-    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_users_id_number "
-               "ON users (id_number) WHERE id_number IS NOT NULL")
+        db.conn.execute(f.read())
     db.close()
 
 
 @contextmanager
 def tx(db):
-    """One all-or-nothing database transaction."""
-    db.execute("BEGIN IMMEDIATE")
+    """One all-or-nothing database transaction (one writer at a time)."""
+    db.execute("BEGIN")
     try:
+        # same effect as SQLite's BEGIN IMMEDIATE: write transactions run one after another
+        db.execute("SELECT pg_advisory_xact_lock(7461)")
         yield
         db.execute("COMMIT")
     except BaseException:
@@ -387,7 +425,9 @@ def forgot_send_otp():
     if not send_otp_email(u["email"], otp):
         return jsonify(success=False)
     now = time.time()
-    db.execute("INSERT OR REPLACE INTO otps (identifier, otp_hash, expires_at, created_at, attempts) VALUES (?,?,?,?,0)",
+    db.execute("INSERT INTO otps (identifier, otp_hash, expires_at, created_at, attempts) VALUES (?,?,?,?,0) "
+               "ON CONFLICT (identifier) DO UPDATE SET otp_hash = EXCLUDED.otp_hash, "
+               "expires_at = EXCLUDED.expires_at, created_at = EXCLUDED.created_at, attempts = 0",
                (ident, otp_hash(ident, otp), now + OTP_TTL_SECONDS, now))
     return jsonify(success=True)
 
@@ -452,7 +492,7 @@ def book_json(r):
 @login_required
 def api_books():
     rows = get_db().execute(
-        "SELECT * FROM books ORDER BY book_title COLLATE NOCASE").fetchall()
+        "SELECT * FROM books ORDER BY lower(book_title)").fetchall()
     return jsonify([book_json(r) for r in rows])
 
 
@@ -682,13 +722,13 @@ def student_return_overdue():
             db.execute(
                 "UPDATE borrowings SET status = 'returned', returned_on = ? WHERE id = ?", (now, r["id"]))
             db.execute(
-                "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE book_code = ?", (code,))
+                "UPDATE books SET available_copies = LEAST(available_copies + 1, total_copies) WHERE book_code = ?", (code,))
             reason = f"Overdue by {late} day{'' if late == 1 else 's'} (\u20b1{FINE_PER_DAY}/day)"
             cur = db.execute("INSERT INTO fines (user_id, borrowing_id, book_code, book_title, kind, reason, amount, created_on) "
-                             "VALUES (?,?,?,?, 'overdue', ?,?,?)",
+                             "VALUES (?,?,?,?, 'overdue', ?,?,?) RETURNING id",
                              (g.user["id"], r["id"], code, r["book_title"], reason, amount, now))
             fine = db.execute("SELECT * FROM fines WHERE id = ?",
-                              (cur.lastrowid,)).fetchone()
+                              (cur.fetchone()[0],)).fetchone()
         return jsonify(success=True, fine=fine_json(fine))
     except Fail as e:
         return jsonify(success=False, msg=str(e))
@@ -724,10 +764,10 @@ def student_pay():
                 ref = f"PAY-{now:%Y%m%d}-{secrets.randbelow(900000) + 100000}"
                 if not db.execute("SELECT 1 FROM payments WHERE ref = ?", (ref,)).fetchone():
                     break
-            cur = db.execute("INSERT INTO payments (ref, user_id, method, total, paid_at) VALUES (?,?,?,?,?)",
+            cur = db.execute("INSERT INTO payments (ref, user_id, method, total, paid_at) VALUES (?,?,?,?,?) RETURNING id",
                              (ref, g.user["id"], method, total, now.isoformat()))
             db.execute(f"UPDATE fines SET status = 'paid', payment_id = ? WHERE id IN ({marks})", [
-                       cur.lastrowid, *ids])
+                       cur.fetchone()[0], *ids])
         return jsonify(success=True, payment={
             "ref": ref, "method": method, "paid_on": now.date().isoformat(), "paid_at": now.isoformat(), "total": total,
             "items": [{"book_title": r["book_title"], "reason": r["reason"], "amount": r["amount"]} for r in rows]})
@@ -764,7 +804,7 @@ def admin_approve_return():
             db.execute("UPDATE borrowings SET status = 'returned', returned_on = ? WHERE id = ?",
                        (today().isoformat(), bid))
             db.execute(
-                "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE book_code = ?", (r["book_code"],))
+                "UPDATE books SET available_copies = LEAST(available_copies + 1, total_copies) WHERE book_code = ?", (r["book_code"],))
         return jsonify(success=True)
     except Fail as e:
         return jsonify(success=False, msg=str(e))
@@ -944,7 +984,7 @@ def admin_remove_borrowing():
                     "Cannot remove: this record has fines attached to it.")
             if r["status"] in ("borrowed", "return_requested"):
                 # the copy was never given back, so put it back on the shelf
-                db.execute("UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) "
+                db.execute("UPDATE books SET available_copies = LEAST(available_copies + 1, total_copies) "
                            "WHERE book_code = ?", (r["book_code"],))
             db.execute("DELETE FROM borrowings WHERE id = ?", (bid,))
         return jsonify(success=True)
@@ -969,7 +1009,7 @@ def clean_email(v):
 @admin_required
 def admin_users():
     rows = get_db().execute("SELECT id, email, full_name, role, status, created_at, id_number FROM users "
-                            "ORDER BY full_name COLLATE NOCASE, email").fetchall()
+                            "ORDER BY lower(full_name), email").fetchall()
     return jsonify(users=[user_json(r) for r in rows], me=g.user["id"])
 
 

@@ -121,7 +121,7 @@ def main():
                 f"{os.path.basename(path)}: could not be converted ({e})")
             continue
         rows.append((code, how, os.path.basename(path)))
-    db.execute("BEGIN IMMEDIATE")
+    db.execute("BEGIN")
     for code, _how, _fn in rows:
         db.execute(
             "UPDATE books SET cover_image = ? WHERE book_code = ?", (code + ".webp", code))
