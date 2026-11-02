@@ -136,17 +136,8 @@ const messagebox = {
     showerror: (t, m) => showAlert("error", t, m),
 };
 
-/* ===== Splash and fade in ===== */
-$("splashLogo").onerror = () => { $("splashLogo").hidden = true; $("splashFallback").hidden = false; };
-
-function finishLoading() {
-    $("splash").remove();
-    $("app").classList.remove("hidden");
-    entryuser.focus();
-}
-
-// Show the splash for a minimum time, then reveal the login screen
-setTimeout(finishLoading, 1500);
+/* ===== The login screen shows straight away (no splash screen) ===== */
+entryuser.focus();
 
 /* ===== Password toggle, caps lock, shake ===== */
 $("toggleBtn").addEventListener("click", () => {
