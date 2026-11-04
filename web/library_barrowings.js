@@ -159,7 +159,7 @@ const NAV_MENUS = [
             { label: "Vision & Mission", page: VISION_MISSION_PAGE },
             { label: "Service Hours", page: SERVICE_HOURS_PAGE },
             { label: "Contact Us", page: CONTACT_US_PAGE },
-            { label: "Meet the Developers", info: "about:developers" },
+            { label: "Meet the Developers", page: "developers.html" },
         ],
     },
 ];
