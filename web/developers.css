@@ -1205,6 +1205,10 @@ main {
 }
 
 /* ===== Meet the Developers ===== */
+main {
+    overflow: clip;
+}
+
 .dev-page {
     max-width: 1280px;
     margin: 0 auto;
@@ -1217,28 +1221,58 @@ main {
 /* Left: hero */
 .dev-hero {
     position: relative;
-    padding: 24px 8px 24px 8px;
+    padding: 24px 0;
+    min-height: 560px;
+    display: flex;
+    align-items: center;
 }
 
 .hero-blob {
     position: absolute;
-    inset: -20px -10px -20px -60px;
-    background: radial-gradient(circle at 40% 40%, #E3F1E8 0%, #EAF4EE 60%, rgba(234, 244, 238, 0) 100%);
-    border-radius: 58% 42% 46% 54% / 50% 46% 54% 50%;
+    inset: 0;
     z-index: 0;
+    background: transparent;
+}
+
+.hero-blob::before,
+.hero-blob::after {
+    content: "";
+    position: absolute;
+    background: #DFEFE5;
+}
+
+/* big soft shape sweeping in from the top right */
+.hero-blob::before {
+    width: 86%;
+    height: 105%;
+    right: -10%;
+    top: -28%;
+    border-radius: 46% 54% 40% 60% / 60% 46% 54% 40%;
+    transform: rotate(18deg);
+}
+
+/* soft shape in the bottom left corner */
+.hero-blob::after {
+    width: 85%;
+    height: 46%;
+    left: -34%;
+    bottom: -10%;
+    border-radius: 60% 40% 50% 50% / 60% 55% 45% 40%;
+    background: #E6F2EB;
 }
 
 .hero-content {
     position: relative;
     z-index: 1;
-    padding: 0 20px 0 30px;
+    width: 100%;
+    padding: 0 20px 0 28px;
 }
 
 .hero-art {
     width: 100%;
-    max-width: 440px;
+    max-width: 500px;
     display: block;
-    margin: 0 0 10px;
+    margin: 0 0 6px;
 }
 
 .hero-title {
@@ -1246,45 +1280,52 @@ main {
     font-size: 42px;
     line-height: 1.1;
     font-weight: 800;
-    color: var(--primary);
+    letter-spacing: -.01em;
+    color: #0F5132;
 }
 
 .hero-sub {
-    margin: 0 0 26px;
-    max-width: 380px;
-    font-size: 19px;
-    line-height: 1.5;
-    color: #5B6B63;
+    margin: 0 0 28px;
+    max-width: 420px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #5F6F67;
 }
 
 .hero-sub strong {
-    color: #3F4F47;
+    color: #4B5A52;
+    font-weight: 700;
 }
 
 .hero-quote {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    max-width: 430px;
-    padding: 18px 22px 18px 30px;
+    gap: 8px;
+    max-width: 385px;
+    margin-left: 24px;
+    padding: 18px 62px 18px 30px;
     border-radius: 999px;
-    background: rgba(220, 238, 227, .85);
-    color: #3F5A4C;
-    font-family: Georgia, "Times New Roman", serif;
+    background: #DDEEE3;
+    color: #264A39;
+    font-family: inherit;
     font-style: italic;
-    font-size: 19px;
-    line-height: 1.45;
+    font-size: 15.5px;
+    line-height: 1.55;
 }
 
 .quote-leaf {
-    flex: 0 0 64px;
-    width: 64px;
-    height: 64px;
-    margin: -14px -6px -10px 0;
+    position: absolute;
+    right: 6px;
+    top: -12px;
+    width: 56px;
+    height: 74px;
 }
 
 /* Right: team cards */
 .teams {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -1401,29 +1442,6 @@ main {
     letter-spacing: .02em;
     color: #1F2D27;
     line-height: 1.35;
-}
-
-.view-profile {
-    margin-top: 8px;
-    padding: 6px 16px;
-    border: 0;
-    border-radius: 999px;
-    background: #CDE7D8;
-    color: var(--primary);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background .2s ease;
-}
-
-.view-profile:hover {
-    background: #B9DCC8;
-}
-
-.view-profile:focus-visible {
-    outline: 2px solid var(--header);
-    outline-offset: 2px;
 }
 
 /* Profile dialog */

@@ -441,10 +441,7 @@ function renderTeam() {
     const hosts = { Developer: $("devTeam"), Documentation: $("docTeam") };
     TEAM.forEach((m) => {
         const card = el("div", "member");
-        const btn = el("button", "view-profile", "View Profile \u2192");
-        btn.type = "button";
-        btn.addEventListener("click", () => openProfile(m));
-        card.append(buildPhotoSlot(m), el("div", "member-name", m.name), btn);
+        card.append(buildPhotoSlot(m), el("div", "member-name", m.name));
         (hosts[m.role] || hosts.Documentation).appendChild(card);
     });
 }
