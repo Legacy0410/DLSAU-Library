@@ -47,7 +47,8 @@ OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_SECONDS = 60
 LOGIN_MAX_FAILS = 5
 LOGIN_LOCK_SECONDS = 60
-PAYMENT_METHODS = ("GCash", "Maya", "Credit / Debit Card")
+# Fines are paid in person at the library counter (no online payment of any kind)
+ONSITE_PAYMENT_METHOD = "Paid in person at the library"
 
 try:
     from zoneinfo import ZoneInfo
@@ -643,9 +644,6 @@ def student_request_return():
                 if r is None:
                     raise Fail(
                         "One of the books was not found in your current borrowings.")
-                if days_late(r["due_date"]) > 0:
-                    raise Fail(
-                        f'"{r["book_title"]}" is overdue. Please return it from Fines & Payments.')
                 picked.append(r)
             for r in picked:
                 db.execute("UPDATE borrowings SET status = 'return_requested', return_requested_on = ? WHERE id = ?",
@@ -673,7 +671,8 @@ def accruing_for(db, uid):
         fine = accrued_fine(r)
         if fine > 0:
             out.append({"book_code": r["book_code"], "book_title": r["book_title"], "borrowed_on": r["borrowed_on"],
-                        "due_date": r["due_date"], "days_late": fine // FINE_PER_DAY, "amount": fine})
+                        "due_date": r["due_date"], "days_late": fine // FINE_PER_DAY, "amount": fine,
+                        "status": r["status"]})
     return out
 
 
@@ -703,78 +702,6 @@ def student_fines_overview():
                    fine_per_day=FINE_PER_DAY)
 
 
-@app.post("/api/student/fines/return")
-@login_required
-def student_return_overdue():
-    code = str(body().get("book_code", "")).strip()
-    db = get_db()
-    try:
-        with tx(db):
-            r = db.execute(BORROW_SQL + "AND b.book_code = ? AND b.status IN ('borrowed','return_requested')",
-                           (g.user["id"], code)).fetchone()
-            if r is None:
-                raise Fail("This borrowing was not found.")
-            late = days_late(r["due_date"])
-            if late < 1:
-                raise Fail("This book is not overdue.")
-            amount = late * FINE_PER_DAY
-            now = today().isoformat()
-            db.execute(
-                "UPDATE borrowings SET status = 'returned', returned_on = ? WHERE id = ?", (now, r["id"]))
-            db.execute(
-                "UPDATE books SET available_copies = LEAST(available_copies + 1, total_copies) WHERE book_code = ?", (code,))
-            reason = f"Overdue by {late} day{'' if late == 1 else 's'} (\u20b1{FINE_PER_DAY}/day)"
-            cur = db.execute("INSERT INTO fines (user_id, borrowing_id, book_code, book_title, kind, reason, amount, created_on) "
-                             "VALUES (?,?,?,?, 'overdue', ?,?,?) RETURNING id",
-                             (g.user["id"], r["id"], code, r["book_title"], reason, amount, now))
-            fine = db.execute("SELECT * FROM fines WHERE id = ?",
-                              (cur.fetchone()[0],)).fetchone()
-        return jsonify(success=True, fine=fine_json(fine))
-    except Fail as e:
-        return jsonify(success=False, msg=str(e))
-
-
-@app.post("/api/student/fines/pay")
-@login_required
-def student_pay():
-    """Marks fines as paid and records the payment.
-    NOTE: this does NOT charge money. For real GCash / Maya / card payments, call your payment
-    provider here and only continue once it confirms the charge."""
-    d = body()
-    ids, method = d.get("fine_ids"), d.get("method")
-    if method not in PAYMENT_METHODS:
-        return jsonify(success=False, msg="Please choose a payment method.")
-    if not isinstance(ids, list) or not ids or len(ids) > 100 or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
-        return jsonify(success=False, msg="Please choose the fines to pay.")
-    ids = list(dict.fromkeys(ids))
-    db = get_db()
-    try:
-        with tx(db):
-            marks = ",".join("?" * len(ids))
-            rows = db.execute(
-                f"SELECT * FROM fines WHERE user_id = ? AND id IN ({marks})", [g.user["id"], *ids]).fetchall()
-            if len(rows) != len(ids):
-                raise Fail("One of the fines was not found.")
-            if any(r["status"] != "unpaid" for r in rows):
-                raise Fail("One of the fines is already paid.")
-            total = sum(r["amount"] for r in rows)
-            now = (datetime.now(TZ) if TZ else datetime.now()
-                   ).replace(microsecond=0)
-            while True:
-                ref = f"PAY-{now:%Y%m%d}-{secrets.randbelow(900000) + 100000}"
-                if not db.execute("SELECT 1 FROM payments WHERE ref = ?", (ref,)).fetchone():
-                    break
-            cur = db.execute("INSERT INTO payments (ref, user_id, method, total, paid_at) VALUES (?,?,?,?,?) RETURNING id",
-                             (ref, g.user["id"], method, total, now.isoformat()))
-            db.execute(f"UPDATE fines SET status = 'paid', payment_id = ? WHERE id IN ({marks})", [
-                       cur.fetchone()[0], *ids])
-        return jsonify(success=True, payment={
-            "ref": ref, "method": method, "paid_on": now.date().isoformat(), "paid_at": now.isoformat(), "total": total,
-            "items": [{"book_title": r["book_title"], "reason": r["reason"], "amount": r["amount"]} for r in rows]})
-    except Fail as e:
-        return jsonify(success=False, msg=str(e))
-
-
 # ----------------------------------------------------------------------------
 # Librarian (admin) actions. API only for now: there is no admin web page yet.
 # ----------------------------------------------------------------------------
@@ -791,6 +718,10 @@ def admin_pending_returns():
 @app.post("/api/admin/returns/approve")
 @admin_required
 def admin_approve_return():
+    """The librarian checks the book at the library and confirms the return. Only now is the
+    return final: the book goes back on the shelf and the final overdue fine is worked out from
+    the configured policy (FINE_PER_DAY per day late, counted up to the day the student asked to
+    return it). A fine is recorded as 'unpaid' and is paid in person at the library."""
     bid = body().get("borrowing_id")
     if not isinstance(bid, int) or isinstance(bid, bool):
         return jsonify(success=False, msg="borrowing_id is required.")
@@ -798,14 +729,57 @@ def admin_approve_return():
     try:
         with tx(db):
             r = db.execute(
-                "SELECT * FROM borrowings WHERE id = ? AND status = 'return_requested'", (bid,)).fetchone()
+                "SELECT b.*, k.book_title FROM borrowings b JOIN books k ON k.book_code = b.book_code "
+                "WHERE b.id = ? AND b.status = 'return_requested'", (bid,)).fetchone()
             if r is None:
                 raise Fail("No pending return with that id.")
+            now = today().isoformat()
+            end = date.fromisoformat(
+                r["return_requested_on"]) if r["return_requested_on"] else today()
+            late = days_late(r["due_date"], end)
+            amount = late * FINE_PER_DAY
             db.execute("UPDATE borrowings SET status = 'returned', returned_on = ? WHERE id = ?",
-                       (today().isoformat(), bid))
+                       (now, bid))
             db.execute(
                 "UPDATE books SET available_copies = LEAST(available_copies + 1, total_copies) WHERE book_code = ?", (r["book_code"],))
-        return jsonify(success=True)
+            fine_id = None
+            if amount > 0:
+                reason = f"Overdue by {late} day{'' if late == 1 else 's'} (\u20b1{FINE_PER_DAY}/day)"
+                cur = db.execute("INSERT INTO fines (user_id, borrowing_id, book_code, book_title, kind, reason, amount, created_on) "
+                                 "VALUES (?,?,?,?, 'overdue', ?,?,?) RETURNING id",
+                                 (r["user_id"], bid, r["book_code"], r["book_title"], reason, amount, now))
+                fine_id = cur.fetchone()[0]
+        return jsonify(success=True, days_late=late, fine_amount=amount, fine_id=fine_id)
+    except Fail as e:
+        return jsonify(success=False, msg=str(e))
+
+
+@app.post("/api/admin/fines/mark-paid")
+@admin_required
+def admin_mark_fine_paid():
+    """The librarian records a fine that the student paid in person at the library counter."""
+    fid = body().get("fine_id")
+    if not isinstance(fid, int) or isinstance(fid, bool):
+        return jsonify(success=False, msg="fine_id is required.")
+    db = get_db()
+    try:
+        with tx(db):
+            f = db.execute("SELECT * FROM fines WHERE id = ?", (fid,)).fetchone()
+            if f is None:
+                raise Fail("Fine not found.")
+            if f["status"] != "unpaid":
+                raise Fail("This fine is already paid.")
+            now = (datetime.now(TZ) if TZ else datetime.now()
+                   ).replace(microsecond=0)
+            while True:
+                ref = f"PAY-{now:%Y%m%d}-{secrets.randbelow(900000) + 100000}"
+                if not db.execute("SELECT 1 FROM payments WHERE ref = ?", (ref,)).fetchone():
+                    break
+            cur = db.execute("INSERT INTO payments (ref, user_id, method, total, paid_at) VALUES (?,?,?,?,?) RETURNING id",
+                             (ref, f["user_id"], ONSITE_PAYMENT_METHOD, f["amount"], now.isoformat()))
+            db.execute("UPDATE fines SET status = 'paid', payment_id = ? WHERE id = ?",
+                       (cur.fetchone()[0], fid))
+        return jsonify(success=True, ref=ref)
     except Fail as e:
         return jsonify(success=False, msg=str(e))
 
@@ -1166,18 +1140,21 @@ def admin_fines():
     """Every fine: books still out and already overdue (still growing), plus fines on record."""
     db = get_db()
     out = []
-    # 1) overdue books the student still holds (the fine is not on record yet, so it is "unpaid")
+    # 1) books the student still has: overdue ones (the fine keeps growing, so "unpaid") and every
+    #    book with a return request waiting for the librarian ("pending" verification)
     for r in db.execute(
             "SELECT b.*, u.email, u.full_name, k.book_title FROM borrowings b "
             "JOIN users u ON u.id = b.user_id JOIN books k ON k.book_code = b.book_code "
             "WHERE b.status IN ('borrowed','return_requested')").fetchall():
         fine = accrued_fine(r)
-        if fine > 0:
-            out.append({"id": None, "user_id": r["user_id"], "email": r["email"], "full_name": r["full_name"],
-                        "book_code": r["book_code"], "book_title": r["book_title"], "kind": "overdue",
+        pending = r["status"] == "return_requested"
+        if fine > 0 or pending:
+            out.append({"id": None, "borrowing_id": r["id"], "user_id": r["user_id"], "email": r["email"],
+                        "full_name": r["full_name"], "book_code": r["book_code"], "book_title": r["book_title"],
+                        "kind": "overdue" if fine > 0 else "return",
                         "due_date": r["due_date"], "days_overdue": fine // FINE_PER_DAY, "amount": fine,
-                        "status": "unpaid", "accruing": True})
-    out.sort(key=lambda f: (-f["days_overdue"], f["book_title"]))
+                        "status": "pending" if pending else "unpaid", "accruing": not pending})
+    out.sort(key=lambda f: (f["status"] != "pending", -f["days_overdue"], f["book_title"]))
     # 2) fines on record
     for r in db.execute(
             "SELECT f.*, u.email, u.full_name, b.due_date AS due_date FROM fines f "
@@ -1185,7 +1162,7 @@ def admin_fines():
             "ORDER BY f.id DESC").fetchall():
         late = days_late(r["due_date"], date.fromisoformat(
             r["created_on"])) if r["kind"] == "overdue" and r["due_date"] else 0
-        out.append({"id": r["id"], "user_id": r["user_id"], "email": r["email"], "full_name": r["full_name"],
+        out.append({"id": r["id"], "borrowing_id": None, "user_id": r["user_id"], "email": r["email"], "full_name": r["full_name"],
                     "book_code": r["book_code"], "book_title": r["book_title"], "kind": r["kind"],
                     "due_date": r["due_date"] or "", "days_overdue": late, "amount": r["amount"],
                     "status": r["status"], "accruing": False})

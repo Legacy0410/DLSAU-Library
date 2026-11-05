@@ -1,6 +1,6 @@
 // ===================== CONFIG =====================
 // Route in server.py (POST + JSON)
-const API = { list: "/api/admin/fines" };
+const API = { list: "/api/admin/fines", approve: "/api/admin/returns/approve", markPaid: "/api/admin/fines/mark-paid" };
 const LOGIN_PAGE = "login.html";
 const DASHBOARD_PAGE = "admin_dashboard.html";
 const FADE_MS = 350;
@@ -27,10 +27,12 @@ const MODULES = [
 
 const MODULE_ICON_COLOR = [11, 107, 63, 255];
 
-const KIND_LABELS = { overdue: "Overdue", damaged: "Damaged" };
+const KIND_LABELS = { overdue: "Overdue", damaged: "Damaged", return: "Return" };
+const STATUS_LABELS = { unpaid: "Unpaid", pending: "Pending Verification", paid: "Paid" };
 
 // ===================== STATE =====================
 let fines = [];
+let finePerDay = 5;
 
 // ===================== ELEMENTS =====================
 const $ = id => document.getElementById(id);
@@ -40,6 +42,8 @@ const searchInput = $("searchInput");
 // ===================== HELPERS =====================
 function normalize(f) {
     return {
+        id: f.id,
+        borrowing_id: f.borrowing_id,
         student_id: "STU-" + String(f.user_id).padStart(4, "0"),
         name: f.full_name || f.email,
         email: f.email,
@@ -47,8 +51,10 @@ function normalize(f) {
         due_date: f.due_date || "—",
         days: f.days_overdue,
         amount: Number(f.amount).toFixed(2),
-        paid: f.status === "paid",
-        status_label: `${f.status === "paid" ? "Paid" : "Unpaid"} | ${KIND_LABELS[f.kind] || f.kind}`,
+        status: f.status, // unpaid | pending | paid
+        status_text: STATUS_LABELS[f.status] || f.status,
+        kind_text: KIND_LABELS[f.kind] || f.kind,
+        status_label: `${STATUS_LABELS[f.status] || f.status} | ${KIND_LABELS[f.kind] || f.kind}`,
     };
 }
 
@@ -91,7 +97,8 @@ async function loadFines() {
         const data = await api(API.list);
         fines = ((data && data.fines) || []).map(normalize);
         if (data && data.fine_per_day) {
-            $("policyText").textContent = `Track outstanding & paid fines. Policy: ₱${data.fine_per_day}/day overdue.`;
+            finePerDay = data.fine_per_day;
+            $("policyText").textContent = `Verify book returns and record fines paid in person. Policy: ₱${data.fine_per_day}/day overdue.`;
         }
         setNotice("");
         render();
@@ -110,21 +117,80 @@ function matches(f, query) {
         .some(v => String(v).toLowerCase().includes(q));
 }
 
+function actionButton(text, cls, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "row-btn " + cls;
+    b.textContent = text;
+    b.addEventListener("click", e => { e.stopPropagation(); onClick(b); });
+    return b;
+}
+
 function render() {
     const visible = fines.filter(f => matches(f, searchInput.value.trim()));
     body.textContent = "";
     for (const f of visible) {
         const tr = document.createElement("tr");
-        tr.className = f.paid ? "paid" : "unpaid";
-        [f.student_id, f.name, f.title, f.due_date, f.days, f.amount, f.status_label].forEach(value => {
+        tr.className = f.status;
+        [f.student_id, f.name, f.title, f.due_date, f.days, f.amount].forEach(value => {
             const td = document.createElement("td");
             td.textContent = value;
             td.title = String(value);
             tr.appendChild(td);
         });
+
+        // Status: Unpaid / Pending Verification / Paid
+        const st = document.createElement("td");
+        st.title = f.status_label;
+        const badge = document.createElement("span");
+        badge.className = "status-badge " + f.status;
+        badge.textContent = f.status_text;
+        const kind = document.createElement("span");
+        kind.className = "kind";
+        kind.textContent = f.kind_text;
+        st.append(badge, kind);
+        tr.appendChild(st);
+
+        // Action
+        const act = document.createElement("td");
+        if (f.status === "pending") {
+            act.appendChild(actionButton("Confirm Return", "", () => confirmReturn(f)));
+        } else if (f.status === "unpaid" && f.id) {
+            act.appendChild(actionButton("Mark as Paid", "", () => markPaid(f)));
+        } else {
+            act.textContent = f.status === "paid" ? "—" : "Not returned yet";
+        }
+        tr.appendChild(act);
         body.appendChild(tr);
     }
     $("emptyState").hidden = visible.length > 0;
+}
+
+// The librarian has checked the book: finalise the return and work out the final fine.
+async function confirmReturn(f) {
+    const fineLine = Number(f.amount) > 0
+        ? `Final fine: ₱${f.amount} (${f.days} day${f.days === 1 ? "" : "s"} late × ₱${finePerDay}/day). It is recorded as Unpaid until the student pays at the library.`
+        : "No fine: the book was not overdue.";
+    if (!window.confirm(`Confirm that "${f.title}" was returned by ${f.name}?\n\n${fineLine}`)) return;
+    try {
+        const r = await api(API.approve, { borrowing_id: f.borrowing_id });
+        toast(r.fine_amount > 0 ? `Return confirmed. Fine of ₱${r.fine_amount} recorded (Unpaid).` : "Return confirmed. No fine.");
+        await loadFines();
+    } catch (err) {
+        toast(err.message || "Could not confirm the return.", true);
+    }
+}
+
+// The student paid at the library counter: record it.
+async function markPaid(f) {
+    if (!window.confirm(`Confirm that ₱${f.amount} was received in person from ${f.name} for "${f.title}"?`)) return;
+    try {
+        const r = await api(API.markPaid, { fine_id: f.id });
+        toast(`Payment recorded (${r.ref}).`);
+        await loadFines();
+    } catch (err) {
+        toast(err.message || "Could not record the payment.", true);
+    }
 }
 
 searchInput.addEventListener("input", render);

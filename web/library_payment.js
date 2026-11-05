@@ -54,15 +54,15 @@ const api = {
             payments: LibraryDB.getPayments(email),
         };
     },
-    // -> { success, fine } or { success: false, msg }
-    async returnOverdue(email, bookCode) {
-        if (!DEMO_MODE) return post("/student/fines/return", { email, book_code: bookCode });
-        return LibraryDB.returnOverdue(email, bookCode);
+    // -> { borrowings: [{ id, book_code, book_title, borrowed_on, due_date, status, accrued_fine }] }
+    async getBorrowings(email) {
+        if (!DEMO_MODE) return post("/student/borrowings", { email });
+        return { borrowings: [] };
     },
-    // -> { success, payment: { ref, method, paid_on, total, items } } or { success: false, msg }
-    async pay(email, fineIds, method) {
-        if (!DEMO_MODE) return post("/student/fines/pay", { email, fine_ids: fineIds, method });
-        return LibraryDB.payFines(email, fineIds, method);
+    // -> { success } or { success: false, msg }. The return only becomes final once a librarian confirms it.
+    async requestReturn(email, bookCodes) {
+        if (!DEMO_MODE) return post("/student/request-return", { email, book_codes: bookCodes });
+        return { success: false, msg: "Returning books is not available in demo mode." };
     },
 };
 
@@ -100,7 +100,6 @@ document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("confirmOverlay").hidden) $("confirmNo").click();
     else if (!$("aboutOverlay").hidden) closeAbout();
-    else if (!$("payOverlay").hidden && !$("payForm").hidden) closePay();
     else if (anyHeaderMenuOpen()) closeHeaderMenus();
 });
 
@@ -447,10 +446,13 @@ function el(tag, cls, text) {
 
 /* ===== State + rendering ===== */
 let data = { fines: [], accruing: [], payments: [] };
+let borrowings = [];
 let finePerDay = 5;
 let tab = "outstanding";
+let selectedCode = ""; // the book picked in the "Return a Book" tab
 
 const unpaid = () => data.fines.filter((f) => f.status === "unpaid");
+const heldBooks = () => borrowings.filter((b) => b.status === "borrowed" || b.status === "return_requested");
 
 function renderSummary() {
     const payable = unpaid().reduce((t, f) => t + f.amount, 0);
@@ -463,12 +465,11 @@ function renderSummary() {
 
     let note;
     if (total === 0) note = "You're all caught up. Nothing to pay right now.";
-    else if (growing > 0) note = `${peso(payable)} payable now. ${peso(growing)} is still growing on overdue books. Return them to stop the fine.`;
-    else note = `${unpaid().length} unpaid fine${unpaid().length === 1 ? "" : "s"} waiting for payment.`;
+    else if (growing > 0) note = (payable > 0 ? `${peso(payable)} is ready to be paid at the library. ` : "") +
+        `${peso(growing)} is not final yet: it is still growing, or waiting for the librarian to verify your return.`;
+    else note = `${unpaid().length} unpaid fine${unpaid().length === 1 ? "" : "s"}. Please pay in person at the University Library.`;
     $("balNote").textContent = note;
 
-    $("payAllBtn").disabled = payable === 0;
-    $("payAllBtn").textContent = payable > 0 ? `Pay ${peso(payable)}` : "Pay All";
     $("statOverdue").textContent = data.accruing.length;
     $("statOverdueNote").textContent = data.accruing.length > 0 ? "Return them to stop the fine." : "You're all caught up!";
     $("statPaid").textContent = peso(paid);
@@ -483,6 +484,7 @@ function emptyState(big, small) {
 
 function renderList() {
     $("tabOut").classList.toggle("active", tab === "outstanding");
+    $("tabRet").classList.toggle("active", tab === "return");
     $("tabHist").classList.toggle("active", tab === "history");
     const host = $("list");
     host.textContent = "";
@@ -496,6 +498,8 @@ function renderList() {
         }
         growing.forEach((a) => host.appendChild(accruingCard(a)));
         fines.forEach((f) => host.appendChild(fineCard(f)));
+    } else if (tab === "return") {
+        renderReturnTab(host);
     } else {
         if (!data.payments.length) {
             host.appendChild(emptyState("No payments yet", "Your payment history will show up here."));
@@ -523,26 +527,30 @@ function button(text, cls, onClick) {
     return b;
 }
 
-// An overdue book the student still has: fine keeps growing until it is returned
+// A book the student still has that carries a fine. Its amount is not final until the librarian verifies the return.
 function accruingCard(a) {
-    const card = baseCard("⏰", "red", a.book_title,
-        `Overdue by ${a.days_late} day${a.days_late === 1 ? "" : "s"} · ${peso(finePerDay)} per day, still growing`,
+    const waiting = a.status === "return_requested";
+    const card = baseCard(waiting ? "⏳" : "⏰", waiting ? "blue" : "red", a.book_title,
+        waiting
+            ? `Return requested · overdue by ${a.days_late} day${a.days_late === 1 ? "" : "s"} · the final fine is confirmed once the librarian verifies the return`
+            : `Overdue by ${a.days_late} day${a.days_late === 1 ? "" : "s"} · ${peso(finePerDay)} per day, still growing`,
         `Due ${formatDate(a.due_date)} · ${a.book_code}`);
     const right = el("div", "right");
-    right.appendChild(el("span", "badge over", "Still borrowed"));
-    right.appendChild(el("div", "amount red", peso(a.amount)));
-    right.appendChild(button("Return Book", "dark", () => onReturn(a)));
+    right.appendChild(el("span", waiting ? "badge pending" : "badge unpaid", waiting ? "Pending Verification" : "Unpaid"));
+    right.appendChild(el("div", waiting ? "amount" : "amount red", peso(a.amount)));
+    if (!waiting) right.appendChild(button("Return Book", "dark", () => { tab = "return"; selectedCode = a.book_code; renderList(); $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); }));
     card.appendChild(right);
     return card;
 }
 
+// A confirmed fine: it is paid in person at the library, so there is no pay button
 function fineCard(f) {
     const damaged = f.kind === "damaged";
     const card = baseCard(damaged ? "🛠️" : "📚", "amber", f.book_title, f.reason, `Issued ${formatDate(f.created_on)} · ${f.book_code}`);
     const right = el("div", "right");
     right.appendChild(el("span", "badge unpaid", "Unpaid"));
     right.appendChild(el("div", "amount", peso(f.amount)));
-    right.appendChild(button("Pay", "", () => openPay([f])));
+    right.appendChild(el("div", "pay-hint", "Pay in person at the library"));
     card.appendChild(right);
     return card;
 }
@@ -560,19 +568,88 @@ function paymentCard(p) {
     return card;
 }
 
-/* ===== Return an overdue book ===== */
+/* ===== Return a Book ===== */
+function bookStatus(b) {
+    if (b.status === "return_requested") return { text: "Pending Verification", cls: "pending" };
+    const late = b.accrued_fine > 0;
+    return late ? { text: "Overdue", cls: "over" } : { text: "Borrowed", cls: "ok" };
+}
+
+function renderReturnTab(host) {
+    const books = heldBooks();
+    if (!books.length) {
+        host.appendChild(emptyState("No borrowed books", "Books you borrow will be listed here so you can return them."));
+        return;
+    }
+    if (!books.some((b) => b.book_code === selectedCode && b.status === "borrowed")) selectedCode = "";
+
+    const wrap = el("div", "ret-wrap");
+    const table = el("table", "ret-table");
+    const head = el("thead");
+    const hr = el("tr");
+    ["", "Book title", "Borrowed on", "Due date", "Current fine", "Status"].forEach((t) => hr.appendChild(el("th", "", t)));
+    head.appendChild(hr);
+    table.appendChild(head);
+
+    const bodyEl = el("tbody");
+    books.forEach((b) => {
+        const locked = b.status !== "borrowed";
+        const tr = el("tr", (locked ? "locked " : "") + (b.book_code === selectedCode ? "sel" : ""));
+        const pick = el("td");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "retBook";
+        radio.value = b.book_code;
+        radio.checked = b.book_code === selectedCode;
+        radio.disabled = locked;
+        radio.setAttribute("aria-label", `Select ${b.book_title}`);
+        pick.appendChild(radio);
+        tr.appendChild(pick);
+        tr.appendChild(el("td", "t", b.book_title));
+        tr.appendChild(el("td", "", formatDate(b.borrowed_on)));
+        tr.appendChild(el("td", "", formatDate(b.due_date)));
+        tr.appendChild(el("td", "", peso(b.accrued_fine)));
+        const st = bookStatus(b);
+        const sc = el("td");
+        sc.appendChild(el("span", "badge " + st.cls, st.text));
+        tr.appendChild(sc);
+        if (!locked) tr.addEventListener("click", () => { selectedCode = b.book_code; renderList(); });
+        bodyEl.appendChild(tr);
+    });
+    table.appendChild(bodyEl);
+    wrap.appendChild(table);
+    host.appendChild(wrap);
+
+    const picked = books.find((b) => b.book_code === selectedCode);
+    const bar = el("div", "ret-bar");
+    bar.appendChild(el("div", "ret-sel", picked
+        ? `Selected: "${picked.book_title}" · current fine ${peso(picked.accrued_fine)}`
+        : "Select the book you want to return."));
+    const submit = button("Submit Return Request", "dark", submitReturn);
+    submit.disabled = !picked;
+    bar.appendChild(submit);
+    host.appendChild(bar);
+
+    host.appendChild(el("p", "ret-help",
+        `A librarian must verify the returned book at the library before the return is final. Once it is confirmed, your final fine is calculated from the library's overdue policy (${peso(finePerDay)} per day late) and you pay it in person at the library.`));
+}
+
 let busy = false;
-async function onReturn(a) {
+async function submitReturn() {
     if (busy) return;
-    const yes = await askConfirm("Return this book?",
-        `"${a.book_title}" will be marked as returned and its fine of ${peso(a.amount)} will be added to your unpaid fines.`, "Return Book");
+    const b = borrowings.find((x) => x.book_code === selectedCode && x.status === "borrowed");
+    if (!b) return;
+    const fineText = b.accrued_fine > 0 ? ` Its current fine is ${peso(b.accrued_fine)}; the final fine is confirmed by the librarian.` : "";
+    const yes = await askConfirm("Submit return request?",
+        `Request to return "${b.book_title}".${fineText} The return is final only after a librarian verifies it at the library.`, "Submit Request");
     if (!yes) return;
     busy = true;
     try {
-        const r = await api.returnOverdue(loggedInEmail, a.book_code);
+        const r = await api.requestReturn(loggedInEmail, [b.book_code]);
         if (r.success) {
+            selectedCode = "";
             await load();
-            await messagebox.showinfo("Book Returned", `The fine of ${peso(r.fine.amount)} is now ready for payment.`);
+            await messagebox.showinfo("Return Request Sent", `"${b.book_title}" is now Pending Verification. Please bring the book to the library so the librarian can confirm your return.`);
         } else {
             await messagebox.showwarning("Cannot Return", r.msg || "This book could not be returned.");
         }
@@ -582,69 +659,6 @@ async function onReturn(a) {
         busy = false;
     }
 }
-
-/* ===== Payment dialog ===== */
-let payItems = [];
-let lastPayment = null;
-
-function openPay(items) {
-    if (!items.length) return;
-    payItems = items;
-    const total = items.reduce((t, f) => t + f.amount, 0);
-
-    const sum = $("paySummary");
-    sum.textContent = "";
-    items.forEach((f) => {
-        const line = el("div", "line");
-        line.appendChild(el("span", "", `${f.book_title} · ${f.reason}`));
-        line.appendChild(el("span", "", peso(f.amount)));
-        sum.appendChild(line);
-    });
-    const t = el("div", "line total");
-    t.appendChild(el("span", "", "Total"));
-    t.appendChild(el("span", "", peso(total)));
-    sum.appendChild(t);
-
-    $("payConfirm").textContent = `Pay ${peso(total)}`;
-    $("payConfirm").disabled = false;
-    $("payNote").textContent = DEMO_MODE ? "Demo mode: no real payment is made." : "";
-    $("payForm").hidden = false;
-    $("paySuccess").hidden = true;
-    $("payOverlay").hidden = false;
-    $("payConfirm").focus();
-}
-function closePay() { $("payOverlay").hidden = true; }
-
-$("payCancel").addEventListener("click", closePay);
-$("successClose").addEventListener("click", closePay);
-$("payAllBtn").addEventListener("click", () => openPay(unpaid()));
-
-$("payConfirm").addEventListener("click", async () => {
-    if (busy) return;
-    busy = true;
-    $("payConfirm").disabled = true;
-    try {
-        const method = document.querySelector('input[name="method"]:checked').value;
-        const r = await api.pay(loggedInEmail, payItems.map((f) => f.id), method);
-        if (r.success) {
-            lastPayment = r.payment;
-            $("successText").textContent = `${peso(r.payment.total)} paid via ${r.payment.method}. Reference: ${r.payment.ref}`;
-            $("payForm").hidden = true;
-            $("paySuccess").hidden = false;
-            await load();
-        } else {
-            closePay();
-            await messagebox.showwarning("Payment Failed", r.msg || "The payment could not be completed.");
-            await load();
-        }
-    } catch (e) {
-        closePay();
-        await messagebox.showerror("Error", `An error occurred: ${e}`);
-    } finally {
-        busy = false;
-        $("payConfirm").disabled = false;
-    }
-});
 
 /* ===== Receipt ===== */
 function downloadReceipt(p) {
@@ -673,10 +687,9 @@ function downloadReceipt(p) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$("receiptBtn").addEventListener("click", () => { if (lastPayment) downloadReceipt(lastPayment); });
-
 /* ===== Tabs, demo bar, loading ===== */
 $("tabOut").addEventListener("click", () => { tab = "outstanding"; renderList(); });
+$("tabRet").addEventListener("click", () => { tab = "return"; renderList(); });
 $("tabHist").addEventListener("click", () => { tab = "history"; renderList(); });
 $("cardOverdue").addEventListener("click", () => { tab = "outstanding"; renderList(); $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("cardPaid").addEventListener("click", () => { tab = "history"; renderList(); $("panel").scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -694,7 +707,9 @@ if (DEMO_MODE) {
 }
 
 async function load() {
-    data = await api.getOverview(loggedInEmail);
+    const [overview, mine] = await Promise.all([api.getOverview(loggedInEmail), api.getBorrowings(loggedInEmail)]);
+    data = overview;
+    borrowings = (mine && mine.borrowings) || [];
     finePerDay = data.fine_per_day || LibraryDB.FINE_PER_DAY;
     renderSummary();
     renderList();

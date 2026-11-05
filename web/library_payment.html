@@ -78,7 +78,8 @@
                 </nav>
                 <div class="eyebrow">FINES &amp; PAYMENTS</div>
                 <h1>Financial Overview</h1>
-                <p class="banner-sub">Return overdue books, settle your fines and keep track of your payments.</p>
+                <p class="banner-sub">Return your books and check your fines. Fines are paid in person at the library.
+                </p>
 
                 <div class="banner-quote" aria-hidden="true">
                     <span>Clear your fines,<br>keep the stories<br>flowing.</span>
@@ -98,7 +99,7 @@
                             <div class="blabel">Total Outstanding Balance</div>
                             <div class="brow">
                                 <div class="bamount" id="balAmount">₱0</div>
-                                <button id="payAllBtn" type="button">Pay All</button>
+                                <span class="onsite-pill" id="onsitePill">Pay in person at the library</span>
                             </div>
                             <div class="bnote" id="balNote">You're all caught up. Nothing to pay right now.</div>
                         </div>
@@ -186,8 +187,17 @@
                 </section>
 
                 <section class="panel" id="panel">
+                    <div class="onsite-note" role="note">
+                        <span aria-hidden="true">🏛️</span>
+                        <div>
+                            <strong>Fines are paid in person at the University Library</strong> (3rd Floor, Life
+                            Science Building). Online, e-wallet and card payments are not available. After you
+                            pay at the counter, the librarian will record it and the fine will show as Paid.
+                        </div>
+                    </div>
                     <div class="tabs" role="tablist">
                         <button id="tabOut" class="tab active" type="button" role="tab">Outstanding</button>
+                        <button id="tabRet" class="tab" type="button" role="tab">Return a Book</button>
                         <button id="tabHist" class="tab" type="button" role="tab">Payment History</button>
                     </div>
 
@@ -278,41 +288,6 @@
             <div class="btnrow">
                 <button class="primary" id="confirmYes">Confirm</button>
                 <button class="cancel" id="confirmNo">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Payment dialog -->
-    <div class="overlay" id="payOverlay" hidden>
-        <div class="dialog" id="payDialog">
-            <div id="payForm">
-                <h2 class="paytitle">Pay Fines</h2>
-                <div class="paysummary" id="paySummary"></div>
-                <div class="paylabel">Payment method</div>
-                <div class="methods" id="methods">
-                    <label class="method"><input type="radio" name="method" value="GCash" checked><span
-                            class="mname">GCash</span><span class="mdesc">Pay with your GCash wallet</span></label>
-                    <label class="method"><input type="radio" name="method" value="Maya"><span
-                            class="mname">Maya</span><span class="mdesc">Pay with your Maya wallet</span></label>
-                    <label class="method"><input type="radio" name="method" value="Credit / Debit Card"><span
-                            class="mname">Credit / Debit Card</span><span class="mdesc">Visa or
-                            Mastercard</span></label>
-                </div>
-                <p class="note" id="payNote"></p>
-                <div class="btnrow">
-                    <button class="primary" id="payConfirm" type="button">Pay</button>
-                    <button class="cancel" id="payCancel" type="button">Cancel</button>
-                </div>
-            </div>
-
-            <div id="paySuccess" hidden>
-                <div class="okcircle">✓</div>
-                <h2 class="paytitle center">Payment Successful</h2>
-                <p class="center" id="successText"></p>
-                <div class="btnrow">
-                    <button class="primary" id="receiptBtn" type="button">Download Receipt</button>
-                    <button class="cancel" id="successClose" type="button">Close</button>
-                </div>
             </div>
         </div>
     </div>
